@@ -3,7 +3,7 @@ import { loadClientProfile, resolveProfileUserId, saveClientProfile } from "../.
 import { AppointmentTable } from "../../features/profile/ui/AppointmentTable"
 import { ProfileDialogs } from "../../features/profile/ui/ProfileDialogs"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
-import { appointmentsEnabled, cancelAppointment, listAppointments, rescheduleAppointment } from "../../shared/api/services/appointmentApi"
+import { cancelAppointment, listAppointments, rescheduleAppointment } from "../../shared/api/services/appointmentApi"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { UserIcon } from "../../shared/ui/icons/Icons"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
@@ -81,7 +81,7 @@ export function ClientProfile() {
   }, [userId, reload])
 
   useEffect(() => {
-    if (!appointmentsEnabled || !userId) return
+    if (!userId) return
     const controller = new AbortController()
     Promise.all([
       listAppointments(userId, "upcoming", controller.signal),
@@ -98,7 +98,7 @@ export function ClientProfile() {
   }, [userId, appointmentVersion])
 
   const appointmentCurrent = appointmentState.userId === userId && appointmentState.version === appointmentVersion
-  const appointmentsLoading = appointmentsEnabled && userId && !appointmentCurrent
+  const appointmentsLoading = userId && !appointmentCurrent
 
   const openOverlay = (type, appointment, trigger) => {
     if (type !== "manage" && !appointment?.id) {
@@ -214,13 +214,13 @@ export function ClientProfile() {
               ) : (
                 <>
                   <AppointmentTable
-                    appointments={appointmentsEnabled && appointmentCurrent ? appointmentState.upcoming : null}
+                    appointments={appointmentCurrent ? appointmentState.upcoming : null}
                     onAction={openOverlay}
                     activeAppointmentId={overlay?.type === "menu" ? overlay.appointment.id : null}
                     onCloseActions={closeOverlay}
                     returnFocusRef={returnFocusRef}
                   />
-                  <AppointmentTable appointments={appointmentsEnabled && appointmentCurrent ? appointmentState.history : null} history />
+                  <AppointmentTable appointments={appointmentCurrent ? appointmentState.history : null} history />
                 </>
               )}
             </div>
@@ -236,8 +236,8 @@ export function ClientProfile() {
           onClose={closeOverlay}
           onBack={(type) => setOverlay((current) => ({ ...current, type }))}
           onSave={saveProfile}
-          onCancel={appointmentsEnabled ? () => changeAppointment("cancel") : undefined}
-          onReschedule={appointmentsEnabled ? (values) => changeAppointment("reschedule", values) : undefined}
+          onCancel={() => changeAppointment("cancel")}
+          onReschedule={(values) => changeAppointment("reschedule", values)}
           busy={saving}
           returnFocusRef={returnFocusRef}
         />

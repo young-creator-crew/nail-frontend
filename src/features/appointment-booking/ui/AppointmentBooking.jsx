@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { getServiceById } from "../../../entities/service/api/serviceApi"
-import { appointmentsEnabled, createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
+import { createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ClockIcon } from "../../../shared/ui/icons/Icons"
@@ -54,7 +54,7 @@ export function AppointmentBooking() {
   const userId = resolveProfileUserId(getSessionUser())
 
   useEffect(() => {
-    if (!appointmentsEnabled || !serviceId) return
+    if (!serviceId) return
     const controller = new AbortController()
     getServiceById(serviceId, { signal: controller.signal }).then((result) => {
       if (!result?.active || !result?.idNailService || typeof result.serviceName !== "string"
@@ -69,7 +69,7 @@ export function AppointmentBooking() {
   }, [serviceId])
 
   useEffect(() => {
-    if (!appointmentsEnabled || !service || !dateKey) return
+    if (!service || !dateKey) return
     const controller = new AbortController()
     getAvailableTimes(service.idNailService, dateKey, controller.signal).then((result) => {
       if (!controller.signal.aborted) setAvailability({ date: dateKey, version: availabilityVersion, times: result, error: "" })
@@ -119,7 +119,6 @@ export function AppointmentBooking() {
     }
   }
 
-  if (!appointmentsEnabled) return <p className={styles.timePrompt} role="status">O agendamento ainda não está integrado ao backend e está indisponível no momento.</p>
   if (!serviceId) return <p className={styles.timePrompt}>Escolha um serviço no <a href="/servicos">catálogo de serviços</a> para agendar.</p>
   if (serviceState.id !== serviceId) return <p role="status">Carregando serviço...</p>
   if (serviceState.error) return <p role="alert">{serviceState.error} <a href="/servicos">Voltar aos serviços</a></p>
