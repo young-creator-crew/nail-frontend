@@ -1,4 +1,6 @@
 import axios from "axios"
+import { getSessionUser } from "../auth/session"
+import { API_ENDPOINTS } from "./endpoints"
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8080",
@@ -7,6 +9,17 @@ export const apiClient = axios.create({
   },
   timeout: Number(import.meta.env.VITE_API_TIMEOUT) || 10000,
 })
+
+const useLocalMock = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === "true"
+let mockApiOrigin
+
+if (useLocalMock) {
+  const mockUrl = new URL(apiClient.defaults.baseURL)
+  if (mockUrl.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(mockUrl.hostname)) {
+    throw new Error("A API fictícia só pode ser usada com um endereço HTTP local.")
+  }
+  mockApiOrigin = mockUrl.origin
+}
 
 if (apiClient.defaults?.headers) {
   delete apiClient.defaults.headers.post?.["Content-Type"]
@@ -36,10 +49,20 @@ export async function request(method, url, options = {}) {
   }
 
   try {
+    const mockSession = useLocalMock && url === API_ENDPOINTS.profileMe
+      ? getSessionUser()?.mockSession
+      : null
+    if (mockSession && (
+      new URL(options.baseURL ?? apiClient.defaults.baseURL).origin !== mockApiOrigin
+      || (options.url && options.url !== url)
+    )) {
+      throw new Error("A sessão fictícia só pode ser enviada à API local configurada.")
+    }
     const response = await apiClient.request({
       method,
       url,
       ...options,
+      ...(mockSession ? { headers: { ...options.headers, "X-Mock-Session": mockSession } } : {}),
     })
     return response.data
   } catch (error) {
