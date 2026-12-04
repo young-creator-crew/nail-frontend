@@ -114,7 +114,7 @@ export function Perfil({ isAdmin = false }) {
               onChange={(event) => setDraftPhone(normalizePhoneInput(event.target.value))}
               autoComplete="tel"
               maxLength={16}
-              pattern="\\+[1-9][0-9]{1,14}"
+              pattern={"\\+[1-9][0-9]{1,14}"}
               placeholder="+5511999999999"
               aria-describedby="profile-phone-help"
             />
