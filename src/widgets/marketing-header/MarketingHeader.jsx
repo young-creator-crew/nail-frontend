@@ -31,6 +31,7 @@ export function MarketingHeader({
   actionLabel = "Criar conta",
   onLogout,
   logoutDisabled = false,
+  showMobileAccount = false,
 }) {
   const navigationId = useId()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -80,6 +81,11 @@ export function MarketingHeader({
               {label}
             </a>
           ))}
+          {showMobileAccount && (
+            <a className={styles.mobileAccount} href={loginHref} onClick={closeMenu}>
+              {loginLabel}
+            </a>
+          )}
         </nav>
 
         <div className={styles.headerActions}>
