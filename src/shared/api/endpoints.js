@@ -5,17 +5,16 @@ function envOrDefault(name, fallback) {
 }
 
 const servicePath = envOrDefault("VITE_API_SERVICES_PATH", "/services")
-const usersPath = envOrDefault("VITE_API_USERS_PATH", "/users")
 const dashboardPath = envOrDefault("VITE_API_DASHBOARD_PATH", "/dashboard/summary")
 const appointmentsPath = envOrDefault("VITE_API_APPOINTMENTS_PATH", "/appointments")
+const profilePath = envOrDefault("VITE_API_PROFILE_PATH", "/api/v1/users/me")
 
 export const API_ENDPOINTS = {
   services: servicePath,
   serviceById: (serviceId) => `${servicePath}/${serviceId}`,
   adminServices: `${servicePath}/admin`,
   deactivateService: (serviceId) => `${servicePath}/${serviceId}/deactivate`,
-  userById: (userId) => `${usersPath}/${userId}`,
-  profileById: (userId) => `${usersPath}/${userId}`,
+  profileMe: profilePath,
   adminDashboard: dashboardPath,
   appointments: appointmentsPath,
   appointmentAvailability: `${appointmentsPath}/availability`,

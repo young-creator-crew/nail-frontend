@@ -1,5 +1,6 @@
 import { getProfile, updateProfile } from "../../../shared/api/services/profileApi"
 import { getSessionUser, setSessionUser } from "../../../shared/auth/session"
+import { isValidE164Phone } from "./phone-number"
 
 export function resolveProfileUserId(user) {
   return user?.id ?? user?.idNailUser ?? user?.idUser ?? null
@@ -21,13 +22,13 @@ function updateProfileSession(userId, profile) {
   setSessionUser({
     ...currentSession,
     ...profile,
-    id: resolveProfileUserId(profile) ?? userId,
+    id: resolveProfileUserId(currentSession) ?? userId,
     userType: currentSession.userType ?? profile.userType,
   })
 }
 
 export async function loadClientProfile(userId, config = {}) {
-  const profile = validateProfileResponse(await getProfile(userId, config))
+  const profile = validateProfileResponse(await getProfile(config))
   if (config.signal?.aborted) throw new Error("Carregamento de perfil cancelado.")
   updateProfileSession(userId, profile)
   return profile
@@ -35,19 +36,24 @@ export async function loadClientProfile(userId, config = {}) {
 
 export async function saveClientProfile(userId, draft) {
   const name = draft.name.trim()
-  const email = draft.email.trim()
   if (!name) throw new Error("Informe seu nome.")
-  if (!email) throw new Error("Informe seu e-mail.")
   const session = getSessionUser()
   if (!userId || resolveProfileUserId(session) !== userId) {
     throw new Error("Não foi possível identificar o usuário da sessão. Entre novamente.")
   }
 
-  const result = validateProfileResponse(await updateProfile(userId, {
-    name,
-    email,
-    phone: draft.phone.trim() || null,
-  }))
+  const phone = draft.phone.trim()
+  if (phone && !isValidE164Phone(phone)) {
+    throw new Error("Informe o telefone no formato internacional E.164, por exemplo +5511999999999.")
+  }
+  if (!phone && session.phone) {
+    throw new Error("A API ainda não permite remover o telefone do perfil.")
+  }
+
+  const payload = { name }
+  if (phone) payload.phone = phone
+
+  const result = validateProfileResponse(await updateProfile(payload))
   updateProfileSession(userId, result)
   return result
 }

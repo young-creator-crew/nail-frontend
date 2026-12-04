@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react"
-import { getProfile, updateProfile } from "../../../entities/profile/api/profileApi"
-import { clearSessionUser, getSessionUser, setSessionUser } from "../../../shared/auth/session"
+import { loadClientProfile, resolveProfileUserId, saveClientProfile } from "../model/client-profile"
+import { clearSessionUser, getSessionUser } from "../../../shared/auth/session"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { CalendarIcon, UserIcon } from "../../../shared/ui/icons/Icons"
 import { Input } from "../../../shared/ui/text-input/Input"
+import { normalizePhoneInput } from "../model/phone-number"
 import styles from "./Perfil.module.css"
-
-function resolveUserId(user) {
-  return user?.id ?? user?.idNailUser ?? user?.idUser ?? null
-}
 
 function EmptyAppointments({ history = false }) {
   return (
@@ -22,7 +19,7 @@ function EmptyAppointments({ history = false }) {
 
 export function Perfil({ isAdmin = false }) {
   const sessionUser = getSessionUser()
-  const sessionUserId = resolveUserId(sessionUser)
+  const sessionUserId = resolveProfileUserId(sessionUser)
   const [profile, setProfile] = useState(sessionUser)
   const [draftName, setDraftName] = useState(sessionUser?.name ?? "")
   const [draftEmail, setDraftEmail] = useState(sessionUser?.email ?? "")
@@ -38,19 +35,12 @@ export function Perfil({ isAdmin = false }) {
     }
 
     setIsLoading(true)
-    getProfile(sessionUserId)
+    loadClientProfile(sessionUserId)
       .then((result) => {
         setProfile(result)
         setDraftName(result.name)
         setDraftEmail(result.email)
         setDraftPhone(result.phone ?? "")
-
-        const currentSession = getSessionUser() ?? {}
-        setSessionUser({
-          ...currentSession,
-          ...result,
-          id: resolveUserId(result) ?? sessionUserId,
-        })
       })
       .catch((error) => setFeedback(error instanceof Error ? error.message : "Não foi possível carregar o perfil."))
       .finally(() => setIsLoading(false))
@@ -65,19 +55,12 @@ export function Perfil({ isAdmin = false }) {
     }
 
     try {
-      const result = await updateProfile(sessionUserId, {
+      const result = await saveClientProfile(sessionUserId, {
         name: draftName,
         email: draftEmail,
-        phone: draftPhone || null,
+        phone: draftPhone,
       })
       setProfile(result)
-
-      const currentSession = getSessionUser() ?? {}
-      setSessionUser({
-        ...currentSession,
-        ...result,
-        id: resolveUserId(result) ?? sessionUserId,
-      })
 
       setIsEditing(false)
       setFeedback("Dados atualizados.")
@@ -122,8 +105,20 @@ export function Perfil({ isAdmin = false }) {
         {isEditing && (
           <form className={styles.editForm} onSubmit={saveProfile}>
             <Input label="Nome" value={draftName} onChange={(event) => setDraftName(event.target.value)} required />
-            <Input label="E-mail" type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} required />
-            <Input label="Telefone" value={draftPhone} onChange={(event) => setDraftPhone(event.target.value)} />
+            <Input label="E-mail" type="email" value={draftEmail} disabled />
+            <Input
+              label="Telefone"
+              type="tel"
+              inputMode="tel"
+              value={draftPhone}
+              onChange={(event) => setDraftPhone(normalizePhoneInput(event.target.value))}
+              autoComplete="tel"
+              maxLength={16}
+              pattern="\\+[1-9][0-9]{1,14}"
+              placeholder="+5511999999999"
+              aria-describedby="profile-phone-help"
+            />
+            <p id="profile-phone-help">Informe o código do país, DDD e número, por exemplo +5511999999999.</p>
             <ButtonAction icon="">Salvar alterações</ButtonAction>
           </form>
         )}
