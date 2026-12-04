@@ -3,14 +3,22 @@ import { getServiceById } from "../../../entities/service/api/serviceApi"
 import { createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
-import { ClockIcon } from "../../../shared/ui/icons/Icons"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
 import styles from "./AppointmentBooking.module.css"
 
 const weekdayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
 const monthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" })
+const shortDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" })
+const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "long" })
 const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
+
+function formatSummaryDate(date) {
+  return shortDateFormatter.formatToParts(date)
+    .filter(({ type }) => type !== "literal")
+    .map(({ value }) => value.replace(/\.$/, ""))
+    .join(" ")
+}
 
 function getDateKey(date) {
   const year = date.getFullYear()
@@ -39,6 +47,7 @@ export function AppointmentBooking() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const submitLock = useRef(false)
+  const calendarHeadingRef = useRef(null)
   const [today] = useState(() => new Date())
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
   const [selectedDate, setSelectedDate] = useState(null)
@@ -94,6 +103,14 @@ export function AppointmentBooking() {
     setErrorMessage("")
   }
 
+  const resetDate = () => {
+    setSelectedDate(null)
+    setSelectedTime("")
+    setIsConfirmed(false)
+    setErrorMessage("")
+    calendarHeadingRef.current?.focus()
+  }
+
   const handleConfirm = async () => {
     if (submitLock.current || !service || !dateKey || !selectedTime) return
     const currentUserId = resolveProfileUserId(getSessionUser())
@@ -126,16 +143,16 @@ export function AppointmentBooking() {
   return (
     <section className={styles.booking} aria-label="Escolha a data do atendimento">
       <article className={styles.serviceSummary} aria-label="Serviço selecionado">
+        <p className={styles.serviceEyebrow}>Seu serviço</p>
         {service.photoUrl ? <img className={styles.serviceImage} src={service.photoUrl} alt={service.serviceName} /> : <div className={styles.serviceImage} aria-hidden="true" />}
         <div className={styles.serviceText}>
-          <p className={styles.serviceEyebrow}>Seu serviço</p>
           <h2 className={styles.serviceName}>{service.serviceName}</h2>
+          <strong className={styles.servicePrice}>{currencyFormatter.format(service.options[0].price)}</strong>
         </div>
-        <strong className={styles.servicePrice}>{currencyFormatter.format(service.options[0].price)}</strong>
       </article>
 
       <section className={styles.calendarSection} aria-labelledby="calendar-heading">
-        <h2 className={styles.sectionTitle} id="calendar-heading">Escolha uma data</h2>
+        <h2 className={styles.sectionTitle} id="calendar-heading" ref={calendarHeadingRef} tabIndex={-1}>Escolha uma data</h2>
         <div className={styles.monthNavigation}>
           <button className={styles.monthButton} type="button" aria-label="Mês anterior" disabled={visibleMonth <= currentMonth || submitting} onClick={() => changeMonth(-1)}><span aria-hidden="true">‹</span></button>
           <h3 className={styles.monthTitle} aria-live="polite">{monthFormatter.format(visibleMonth)}</h3>
@@ -147,49 +164,70 @@ export function AppointmentBooking() {
             if (day === null) return <span className={styles.emptyDay} aria-hidden="true" key={`empty-${index}`} />
             const date = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), day)
             const isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate())
+            const isUnavailable = isPast || date.getDay() === 0
             const isSelected = selectedDate && getDateKey(selectedDate) === getDateKey(date)
             return (
               <div className={styles.dayCell} key={getDateKey(date)}>
                 <button
-                  className={`${styles.dayButton} ${isPast ? styles.dayUnavailable : ""} ${isSelected ? styles.daySelected : ""}`}
+                  className={`${styles.dayButton} ${isUnavailable ? styles.dayUnavailable : ""} ${isSelected ? styles.daySelected : ""}`}
                   type="button"
                   aria-label={dateFormatter.format(date)}
                   aria-pressed={Boolean(isSelected)}
                   aria-current={getDateKey(today) === getDateKey(date) ? "date" : undefined}
-                  disabled={isPast || submitting}
+                  disabled={isUnavailable || submitting}
                   onClick={() => selectDate(date)}
                 >{day}</button>
               </div>
             )
           })}
         </div>
+        <p className={styles.availabilityNote}><span aria-hidden="true" />Atendimentos de segunda a sábado</p>
       </section>
 
       <section className={styles.timeSection} aria-labelledby="times-heading">
-        <div className={styles.timeHeading}><ClockIcon /><h2 className={styles.sectionTitle} id="times-heading">Horários disponíveis</h2></div>
+        <h2 className={styles.sectionTitle} id="times-heading">Horários disponíveis</h2>
         {selectedDate ? (
           <div className={styles.timeOptions}>
-            <p className={styles.timePrompt}>{dateFormatter.format(selectedDate)} · Selecione um horário.</p>
+            <div className={styles.selectedDate}>
+              <strong>{dateFormatter.format(selectedDate)}</strong>
+              <button type="button" className={styles.changeDate} onClick={resetDate} disabled={submitting}>Alterar data</button>
+            </div>
+            <p className={styles.timePrompt}>{weekdayFormatter.format(selectedDate)} · Selecione um horário.</p>
             <div className={styles.timeList} aria-label="Horários disponíveis">
               {times?.map((time) => (
                 <button className={`${styles.timeButton} ${selectedTime === time ? styles.timeSelected : ""}`} type="button" aria-pressed={selectedTime === time} key={time} disabled={submitting} onClick={() => { setSelectedTime(time); setIsConfirmed(false) }}>{time}</button>
               ))}
             </div>
             {timeLoading && <p role="status">Carregando horários...</p>}
-            {currentAvailability && availability.error && <p role="alert">{availability.error} <button type="button" onClick={() => setAvailabilityVersion((current) => current + 1)}>Tentar novamente</button></p>}
-            {times?.length === 0 && <p>Nenhum horário disponível nesta data.</p>}
+            {currentAvailability && availability.error && <p className={styles.error} role="alert">{availability.error} <button className={styles.retry} type="button" onClick={() => setAvailabilityVersion((current) => current + 1)}>Tentar novamente</button></p>}
+            {times?.length === 0 && <p className={styles.datePlaceholder} role="status">Nenhum horário disponível nesta data.</p>}
           </div>
-        ) : <p className={styles.timePrompt}>Selecione uma data para ver os horários.</p>}
+        ) : (
+          <>
+            <p className={styles.timePrompt}>Selecione uma data para ver os horários.</p>
+            <p className={styles.datePlaceholder}>Nenhuma data selecionada</p>
+          </>
+        )}
         <div className={styles.confirmation}>
-          <ButtonAction className={styles.confirmButton} disabled={!selectedDate || !selectedTime || isConfirmed || submitting || !userId || timeLoading} icon={<span aria-hidden="true">→</span>} onClick={handleConfirm}>
+          {selectedDate && selectedTime && (
+            <div className={styles.appointmentSummary} aria-label="Resumo do agendamento">
+              <p className={styles.serviceEyebrow}>Seu agendamento</p>
+              <div className={styles.summaryDate}>
+                <strong>{formatSummaryDate(selectedDate)}</strong>
+                <span>{weekdayFormatter.format(selectedDate)}</span>
+              </div>
+              <strong className={styles.summaryTime}>{selectedTime}</strong>
+            </div>
+          )}
+          <ButtonAction className={styles.confirmButton} disabled={!selectedDate || !selectedTime || isConfirmed || submitting || !userId || timeLoading} onClick={handleConfirm}>
             {submitting ? "Confirmando..." : isConfirmed ? "Agendamento confirmado" : "Confirmar agendamento"}
           </ButtonAction>
-          {!userId && <p>Entre na sua conta para agendar: <a href="/entrar">Entrar</a>.</p>}
-          {errorMessage && <p role="alert">{errorMessage}</p>}
+          {!userId && <p className={styles.timePrompt}>Entre na sua conta para agendar: <a className={styles.textLink} href="/entrar">Entrar</a>.</p>}
+          {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
           <p className={styles.reservationNote} role="status" aria-live="polite">
             {isConfirmed && selectedDate && selectedTime ? `Horário de ${selectedTime} em ${dateFormatter.format(selectedDate)} reservado.` : "O horário será reservado após a confirmação."}
           </p>
-          {isConfirmed && <a href="/perfil">Ver meus agendamentos</a>}
+          {isConfirmed && <a className={styles.textLink} href="/agenda">Ver minha agenda</a>}
         </div>
       </section>
     </section>
