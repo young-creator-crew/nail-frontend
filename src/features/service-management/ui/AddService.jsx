@@ -7,7 +7,6 @@ export function AddService() {
       serviceName: service.name,
       serviceDescription: service.description,
       options: [{
-        optionType: "APLICACAO",
         price: service.price,
         durationMinutes: service.estimatedDurationMinutes,
       }],
