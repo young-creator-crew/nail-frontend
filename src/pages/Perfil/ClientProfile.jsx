@@ -4,6 +4,7 @@ import { AppointmentTable } from "../../features/profile/ui/AppointmentTable"
 import { ProfileDialogs } from "../../features/profile/ui/ProfileDialogs"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
 import { cancelAppointment, listAppointments, rescheduleAppointment } from "../../shared/api/services/appointmentApi"
+import { deactivateProfile } from "../../shared/api/services/profileApi"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { UserIcon } from "../../shared/ui/icons/Icons"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
@@ -128,6 +129,17 @@ export function ClientProfile() {
     }
   }
 
+  const deactivateAccount = async () => {
+    setSaving(true)
+    try {
+      await deactivateProfile()
+      clearSessionUser()
+      window.location.assign("/entrar")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const logout = () => {
     clearSessionUser()
     window.location.assign("/entrar")
@@ -236,6 +248,7 @@ export function ClientProfile() {
           onClose={closeOverlay}
           onBack={(type) => setOverlay((current) => ({ ...current, type }))}
           onSave={saveProfile}
+          onDeactivate={deactivateAccount}
           onCancel={() => changeAppointment("cancel")}
           onReschedule={(values) => changeAppointment("reschedule", values)}
           busy={saving}

@@ -21,7 +21,8 @@ apiClient.interceptors.response.use(
 
 function getErrorMessage(error) {
   if (error?.response?.status === 401) {
-    return "E-mail ou senha inválidos, ou usuário inativo."
+    return error?.response?.data?.message
+      || "Sua sessão expirou ou não é válida. Entre novamente."
   }
 
   return error?.response?.data?.message

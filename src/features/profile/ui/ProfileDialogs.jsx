@@ -3,19 +3,19 @@ import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Modal } from "../../../shared/ui/modal/Modal"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { formatAppointmentDate, formatAppointmentPrice } from "../model/appointment-display"
+import { normalizePhoneInput } from "../model/phone-number"
 import styles from "./ProfileDialogs.module.css"
 
 const titles = {
   manage: "Gerenciar perfil",
-  delete: "Excluir seu perfil?",
+  delete: "Desativar sua conta?",
   reschedule: "Remarcar agendamento",
   cancel: "Cancelar agendamento?",
 }
 
-export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, onSave, onCancel, onReschedule, busy = false, returnFocusRef }) {
+export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, onSave, onDeactivate, onCancel, onReschedule, busy = false, returnFocusRef }) {
   const [draft, setDraft] = useState(() => ({
     name: profile?.name ?? "",
-    email: profile?.email ?? "",
     phone: profile?.phone ?? "",
     date: appointment?.date ?? "",
     time: appointment?.time ?? "",
@@ -31,6 +31,7 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
     setError("")
     try {
       if (mode === "manage") await onSave(draft)
+      else if (mode === "delete" && onDeactivate) await onDeactivate()
       else if (mode === "cancel" && onCancel) await onCancel()
       else if (mode === "reschedule" && onReschedule) await onReschedule({ date: draft.date, time: draft.time })
       else throw new Error("Esta ação ainda não está disponível.")
@@ -62,36 +63,51 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
             <p className={styles.help} id="profile-name-help">O nome que aparece no seu perfil.</p>
           </div>
           <div>
-            <Input label="Telefone" type="tel" value={draft.phone} onChange={changeField("phone")} autoComplete="tel" disabled={busy} aria-describedby="profile-phone-help" className={styles.input} />
-            <p className={styles.help} id="profile-phone-help">Inclua o DDD para manter seu contato atualizado.</p>
+            <Input
+              label="Telefone"
+              type="tel"
+              inputMode="tel"
+              value={draft.phone}
+              onChange={(event) => setDraft((current) => ({ ...current, phone: normalizePhoneInput(event.target.value) }))}
+              autoComplete="tel"
+              maxLength={16}
+              pattern="\\+[1-9][0-9]{1,14}"
+              placeholder="+5511999999999"
+              disabled={busy}
+              aria-describedby="profile-phone-help"
+              className={styles.input}
+            />
+            <p className={styles.help} id="profile-phone-help">Informe o código do país, DDD e número, por exemplo +5511999999999.</p>
           </div>
           <div>
-            <Input label="E-mail" type="email" value={draft.email} onChange={changeField("email")} autoComplete="email" required disabled={busy} aria-describedby="profile-email-help" className={styles.input} />
-            <p className={styles.help} id="profile-email-help">Use um e-mail ao qual você tenha acesso.</p>
+            <Input label="E-mail" type="email" value={profile?.email ?? ""} autoComplete="email" disabled aria-describedby="profile-email-help" className={styles.input} />
+            <p className={styles.help} id="profile-email-help">O e-mail da conta não pode ser alterado por esta rota.</p>
           </div>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <ButtonAction type="submit" className={styles.primary} disabled={busy}>
             {busy ? "Salvando alterações..." : "Salvar alterações"}
           </ButtonAction>
           <ButtonAction type="button" className={styles.outlineDanger} icon="" disabled={busy} onClick={() => onBack("delete")}>
-            Excluir perfil
+            Desativar conta
           </ButtonAction>
         </form>
       )}
 
       {mode === "delete" && (
-        <div className={styles.form}>
-          <p className={styles.description}>Você está prestes a solicitar a exclusão do seu perfil.</p>
+        <form className={styles.form} onSubmit={submit}>
+          <p className={styles.description}>A conta será desativada e o acesso encerrado. Esta ação não exclui fisicamente o cadastro.</p>
           <div className={styles.warning} role="status">
-            <strong>Exclusão de perfil ainda indisponível.</strong>
-            <p>A integração para excluir sua conta ainda não está disponível. Seus dados permanecem protegidos.</p>
+            <strong>A autenticação recente é necessária.</strong>
+            <p>Se sua última autenticação foi há mais de cinco minutos, entre novamente antes de confirmar.</p>
           </div>
           <div className={styles.actions}>
             <ButtonAction type="button" className={styles.safe} onClick={onClose} disabled={busy} data-initial-focus>Manter perfil</ButtonAction>
-            <ButtonAction className={styles.danger} icon="" disabled aria-describedby="profile-delete-unavailable">Excluir perfil</ButtonAction>
+            <ButtonAction type="submit" className={styles.danger} icon="" disabled={busy || !onDeactivate}>
+              {busy ? "Desativando conta..." : "Confirmar desativação"}
+            </ButtonAction>
           </div>
-          <p className={styles.help} id="profile-delete-unavailable">Esta ação não pode ser realizada no momento.</p>
-        </div>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+        </form>
       )}
 
       {(mode === "reschedule" || mode === "cancel") && (
