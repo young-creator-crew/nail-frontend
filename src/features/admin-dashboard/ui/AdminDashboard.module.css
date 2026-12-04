@@ -1,13 +1,13 @@
-.page { min-height: 65vh; padding: 28px 22px 64px; }
+.page { min-height: 65vh; padding: var(--page-content-padding-block) 22px; }
 .content { width: min(100%, 1120px); margin: 0 auto; }
 .breadcrumb { display: flex; align-items: center; gap: 9px; color: var(--color-text-secondary); font-size: 12px; }
 .breadcrumb svg { width: 15px; height: 15px; }
 .breadcrumb b { font-weight: 400; }
 .breadcrumb strong { color: var(--color-text-primary); font-weight: 500; }
 .header { display: flex; justify-content: space-between; gap: 30px; margin: 28px 0 34px; }
-.eyebrow { color: var(--color-action-primary); font-size: 10px; font-weight: 700; letter-spacing: .18em; }
-h1 { margin-top: 12px; font-size: clamp(32px, 5vw, 44px); font-weight: 400; line-height: 1.2; }
-.greeting { margin-top: 12px; color: var(--color-text-secondary); font-size: 14px; }
+.eyebrow { color: var(--color-action-primary); font: var(--font-eyebrow); letter-spacing: var(--letter-spacing-eyebrow); text-transform: uppercase; }
+.header h1 { margin: 12px 0 0; color: var(--color-text-primary); font: var(--font-page-title); letter-spacing: var(--letter-spacing-page-title); }
+.greeting { margin-top: 12px; color: var(--color-text-secondary); font: var(--font-page-subtitle); }
 .profile { display: flex; align-items: center; gap: 10px; min-width: 180px; align-self: flex-start; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
 .profile .icon { width: 32px; height: 32px; color: var(--color-action-primary); background: var(--color-surface); }
 .profile span { display: grid; gap: 2px; font-size: 13px; }
@@ -37,7 +37,7 @@ h1 { margin-top: 12px; font-size: clamp(32px, 5vw, 44px); font-weight: 400; line
 .positive { color: #46705c !important; }
 .card small b { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 50%; }
 .chartPanel { padding: 28px; border: 1px solid var(--color-border); border-radius: 14px; }
-.chartHeader h2 { max-width: 550px; margin-top: 10px; font-size: 28px; font-weight: 400; line-height: 1.25; }
+.chartHeader h2 { max-width: 550px; margin-top: 10px; color: var(--color-text-primary); font: var(--font-section-title); }
 .chartDescription { margin-top: 10px; color: var(--color-text-secondary); font-size: 12px; }
 .totals { display: flex; gap: 22px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 11px; }
 .totals span { display: flex; align-items: center; gap: 7px; }
@@ -55,9 +55,9 @@ h1 { margin-top: 12px; font-size: clamp(32px, 5vw, 44px); font-weight: 400; line
 .tableToggle svg { width: 15px; height: 15px; }
 .tableWrap { margin-top: 22px; overflow-x: auto; }
 .tableWrap p { margin-bottom: 12px; color: var(--color-text-secondary); font-size: 12px; }
-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th, td { padding: 11px 8px; border-bottom: 1px solid var(--color-border); text-align: left; }
-th { font-weight: 700; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tableWrap th, .tableWrap td { padding: 11px 8px; border-bottom: 1px solid var(--color-border); text-align: left; }
+.tableWrap th { font-weight: 700; }
 .support { display: flex; align-items: center; gap: 18px; margin-top: 22px; padding: 25px 28px; border-radius: 12px; background: var(--color-surface); }
 .supportIcon { color: var(--color-action-primary); font-size: 32px; }
 .support h2 { font: 500 16px "Roboto", sans-serif; }
@@ -79,12 +79,11 @@ th { font-weight: 700; }
   .kpis { grid-template-columns: 1fr; }
   .card { min-height: 148px; padding: 20px; }
   .chartPanel { padding: 18px 14px; }
-  .chartHeader h2 { font-size: 24px; }
   .chartCanvas { height: 280px; }
   .support { align-items: flex-start; flex-wrap: wrap; padding: 22px; }
   .support a { width: 100%; margin-left: 50px; }
 }
 
 @media (min-width: 768px) {
-  .page { padding: 42px 36px 76px; }
+  .page { padding-inline: 36px; }
 }

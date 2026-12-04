@@ -30,7 +30,7 @@
 
 .eyebrow {
   color: var(--color-action-primary);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -38,7 +38,7 @@
 .header h2 {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: clamp(26px, 3vw, 32px);
+  font-size: 24px;
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.25;
@@ -49,7 +49,7 @@
   padding: 8px;
   border-radius: 20px;
   color: var(--color-action-primary);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
