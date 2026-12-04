@@ -11,12 +11,22 @@
   margin-bottom: 24px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.profileActions .schedule {
+  min-width: 0;
+  gap: 12px;
+}
+
 .title h2 {
   margin: 0;
-  font-family: "Prata", serif;
-  font-size: clamp(22px, 2vw, 26px);
-  font-weight: 400;
-  line-height: 1.4;
+  color: var(--color-text-primary);
+  font: var(--font-section-title);
 }
 
 .count {
@@ -106,6 +116,7 @@
 
 .table td {
   padding: 24px;
+  overflow-wrap: anywhere;
 }
 
 .table tbody tr + tr {
@@ -170,6 +181,16 @@
 }
 
 @media (max-width: 767px) {
+  .profileActions {
+    width: 100%;
+  }
+
+  .profileActions .schedule {
+    flex: 1 1 auto;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
   .empty {
     align-items: flex-start;
     gap: 20px;
