@@ -359,6 +359,7 @@
 
 .services {
   position: relative;
+  max-width: 1376px;
   isolation: isolate;
 }
 
@@ -402,9 +403,11 @@
 
 .sectionHeader {
   display: flex;
+  max-width: 1312px;
   align-items: end;
   justify-content: space-between;
   gap: var(--space-4);
+  margin-inline: auto;
   margin-bottom: clamp(var(--space-3), 1.7vw, var(--space-4));
 }
 
@@ -445,108 +448,9 @@
   color: #141414;
 }
 
-.serviceGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(var(--space-2), 1.2vw, var(--space-3));
-}
-
-.serviceCard {
-  display: flex;
-  min-width: 0;
-  overflow: hidden;
-  flex-direction: column;
-  border-radius: var(--space-2);
-  background: var(--color-background-primary);
-  color: var(--color-text-primary);
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
-.serviceCard:hover {
-  box-shadow: 0 12px 24px rgb(20 20 20 / 12%);
-  transform: translateY(-3px);
-}
-
-.serviceCard:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 4px;
-}
-
-.serviceImageWrap {
-  overflow: hidden;
-  aspect-ratio: 0.95;
-  background: var(--color-border);
-}
-
-.serviceImage,
-.serviceImagePlaceholder {
-  width: 100%;
-  height: 100%;
-}
-
-.serviceImage {
-  object-fit: cover;
-  transition: transform 220ms ease;
-}
-
-.serviceCard:hover .serviceImage {
-  transform: scale(1.04);
-}
-
-.serviceImagePlaceholder {
-  background: linear-gradient(135deg, var(--color-surface), var(--color-border));
-}
-
-.serviceCardContent {
-  display: flex;
-  min-height: clamp(160px, 12.5vw, 240px);
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: var(--space-2);
-}
-
-.serviceCardContent h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(var(--space-2), 1.2vw, 24px);
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.serviceCardContent p {
-  display: -webkit-box;
-  min-height: 34px;
-  overflow: hidden;
-  margin-top: var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: clamp(16px, 0.95vw, 18px);
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.serviceCardContent strong {
-  margin-top: var(--space-1);
-  font-size: clamp(14px, 0.8vw, 16px);
-}
-
-.serviceDetails {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-1);
-  color: var(--color-action-primary);
-  font-size: clamp(14px, 0.8vw, 16px);
-  font-weight: 500;
-}
-
-.serviceDetails svg {
-  width: 14px;
-  height: 14px;
+.servicesCarousel {
+  max-width: 1312px;
+  margin-inline: auto;
 }
 
 .status,
@@ -566,12 +470,6 @@
   background: var(--color-background-primary);
   color: var(--color-text-secondary);
   text-align: center;
-}
-
-.panelNote {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: 12px;
 }
 
 .inspiration {
@@ -791,6 +689,21 @@
 }
 
 
+@media (min-width: 1440px) {
+  .services {
+    max-width: 1704px;
+  }
+
+  .sectionHeader,
+  .servicesCarousel {
+    max-width: 1640px;
+  }
+
+  .servicesCarousel {
+    --carousel-wide-columns: 5;
+  }
+}
+
 @media (max-width: 1023px) {
   .hero {
     min-height: 0;
@@ -963,35 +876,7 @@
 
   .servicesIntro {
     max-width: 100%;
-  }
-
-  .serviceGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  .serviceCardContent {
-    min-height: 144px;
-    padding: var(--space-1);
-  }
-
-  .serviceCardContent h3 {
-    font-size: 16px;
-  }
-
-  .serviceCardContent p {
-    font-size: 14px;
-  }
-
-  .serviceCardContent strong,
-  .serviceDetails {
-    font-size: 14px;
-  }
-
-  .panelNote {
-    max-width: 272px;
-    font-size: 12px;
-    line-height: 1.5;
+    flex: initial;
   }
 
   .inspiration {
@@ -1134,19 +1019,6 @@
     font-size: 10px;
   }
 
-  .serviceCardContent h3 {
-    font-size: 14px;
-  }
-
-  .serviceCardContent p {
-    min-height: 30px;
-  }
-
-  .serviceCardContent {
-    min-height: 136px;
-    padding-inline: var(--space-1);
-  }
-
   .galleryItem2 img {
     height: calc(116vw + 16px);
   }
@@ -1160,8 +1032,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .serviceCard,
-  .serviceImage,
   .faqItem summary span::after {
     transition: none;
   }

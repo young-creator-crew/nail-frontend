@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { getServices } from "../../entities/service/api/serviceApi"
+import { ServiceCard } from "../../entities/service/ui/ServiceCard"
 import { ArrowUpRightIcon } from "../../shared/ui/icons/Icons"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
+import { Carousel } from "../../shared/ui/carousel/Carousel"
 import { MarketingFooter } from "../../widgets/marketing-footer/MarketingFooter"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
 import styles from "./Home.module.css"
@@ -26,21 +28,6 @@ const faqItems = [
   },
 ]
 
-function getStartingPrice(service) {
-  const prices = (Array.isArray(service?.options) ? service.options : [])
-    .map((option) => Number(option?.price))
-    .filter((price) => Number.isFinite(price) && price >= 0)
-
-  if (prices.length === 0) {
-    return "Consulte detalhes"
-  }
-
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(Math.min(...prices))
-}
-
 function FlowerDecoration({ className }) {
   return (
     <svg
@@ -63,39 +50,6 @@ function FlowerDecoration({ className }) {
         <circle cx="50" cy="50" r="8" />
       </g>
     </svg>
-  )
-}
-
-function HomeServiceCard({ service }) {
-  const image = service.photoUrl
-
-  return (
-    <a
-      className={styles.serviceCard}
-      href={`/servicos/${service.idNailService}`}
-      aria-label={`${service.serviceName || "Serviço de beleza"}: ver detalhes`}
-    >
-      <div className={styles.serviceImageWrap}>
-        {image ? (
-          <img
-            className={styles.serviceImage}
-            src={image}
-            alt={service.serviceName || "Inspiração de unhas"}
-            loading="lazy"
-          />
-        ) : (
-          <div className={styles.serviceImagePlaceholder} aria-hidden="true" />
-        )}
-      </div>
-      <div className={styles.serviceCardContent}>
-        <h3>{service.serviceName || "Serviço de beleza"}</h3>
-        <p>{service.serviceDescription || "Conheça os detalhes deste serviço."}</p>
-        <strong>{getStartingPrice(service)}</strong>
-        <span className={styles.serviceDetails}>
-          Ver detalhes <ArrowUpRightIcon />
-        </span>
-      </div>
-    </a>
   )
 }
 
@@ -254,18 +208,22 @@ export function Home() {
               <p className={styles.status} role="status">Nenhum serviço disponível no momento.</p>
             )}
             {!isLoading && !errorMessage && services.length > 0 && (
-              <div className={styles.serviceGrid}>
-                {services.slice(0, 4).map((service) => (
-                  <HomeServiceCard
+              <Carousel className={styles.servicesCarousel} label="Serviços em destaque">
+                {services.slice(0, 5).map((service) => (
+                  <ServiceCard
                     key={service.idNailService}
-                    service={service}
+                    name={service.serviceName || "Serviço de beleza"}
+                    description={service.serviceDescription || "Conheça os detalhes deste serviço."}
+                    image={service.photoUrl}
+                    imageAlt={service.serviceName || "Inspiração de unhas"}
+                    options={service.options}
+                    priceFallback="Consulte detalhes"
+                    headingAs="h3"
+                    href={`/servicos/${service.idNailService}`}
                   />
                 ))}
-              </div>
+              </Carousel>
             )}
-            <p className={styles.panelNote}>
-              Os valores seguem as opções cadastradas.
-            </p>
           </div>
         </section>
 
