@@ -58,7 +58,6 @@ export function EditService() {
         ...(currentOption?.idNailServiceOption
           ? { idNailServiceOption: currentOption.idNailServiceOption }
           : {}),
-        optionType: currentOption?.optionType ?? "APLICACAO",
         price: updatedService.price,
         durationMinutes: updatedService.estimatedDurationMinutes,
       }],

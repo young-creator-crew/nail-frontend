@@ -1,19 +1,47 @@
 .page {
   min-height: 65vh;
-  padding: 28px 22px 64px;
+  padding: var(--page-content-padding-block) 22px;
 }
 
 .content {
-  width: min(100%, 680px);
+  display: grid;
+  gap: 30px;
+  width: min(100%, 1312px);
   margin: 0 auto;
 }
 
+.header {
+  display: grid;
+  gap: 12px;
+}
+
+.eyebrow {
+  color: var(--color-action-primary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.description {
+  color: var(--color-text-secondary);
+  font: var(--font-page-subtitle);
+}
+
+.imageHelp {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .title {
-  margin: 26px 0 34px;
-  font-family: "Prata", serif;
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1.2;
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-page-title);
+  letter-spacing: var(--letter-spacing-page-title);
+}
+
+.backLink {
+  font-size: 14px;
 }
 
 .form {
@@ -35,9 +63,9 @@
   justify-content: center;
   overflow: hidden;
   border: 1px dashed var(--color-control-border);
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--color-surface);
-  color: var(--color-text-primary);
+  color: var(--color-action-primary);
   cursor: pointer;
 }
 
@@ -58,7 +86,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -85,12 +113,13 @@
 
 .changeImage {
   color: var(--color-action-primary);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .fields {
   display: grid;
+  align-content: start;
   gap: 20px;
 }
 
@@ -104,7 +133,7 @@
   margin-bottom: 9px;
   color: var(--color-text-primary);
   font-family: "Roboto", sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.25;
 }
@@ -130,17 +159,40 @@
   outline-offset: 4px;
 }
 
-.submitButton {
-  width: 100%;
-  margin-top: 2px;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.submitButton, .cancelButton {
+  min-width: 180px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.cancelButton {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--color-background-primary);
 }
 
 .deleteButton {
-  justify-self: center;
-  padding: 6px 10px;
-  color: var(--color-action-primary);
-  font-size: 12px;
-  text-decoration: underline;
+  min-height: 46px;
+  margin-right: auto;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .deleteButton:focus-visible {
@@ -150,13 +202,9 @@
 
 .deleteConfirmation {
   display: grid;
-  gap: 14px;
-  justify-items: center;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-background-primary);
-  font-size: 13px;
+  gap: 24px;
+  padding-top: 20px;
+  font-size: 15px;
 }
 
 .deleteActions {
@@ -175,10 +223,16 @@
 }
 
 .confirmDeleteButton {
-  min-height: 38px;
-  gap: 10px;
-  padding: 10px 14px;
-  font-size: 12px;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
+  font-size: 14px;
+}
+
+.confirmDeleteButton:hover:not(:disabled) {
+  background: var(--color-danger);
+  opacity: .9;
 }
 
 .cancelDeleteButton:focus-visible {
@@ -188,8 +242,8 @@
 
 .feedback,
 .error {
-  color: #b42318;
-  font-size: 13px;
+  color: var(--color-danger);
+  font-size: 14px;
 }
 
 .message {
@@ -200,13 +254,15 @@
 
 @media (min-width: 768px) {
   .page {
-    padding: 38px 24px 82px;
+    padding-inline: 24px;
   }
 
-  .title {
-    margin: 34px 0;
-    font-size: 44px;
+  .form {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 40px 64px;
   }
+
+  .actions { grid-column: 1 / -1; }
 
   .imagePicker {
     aspect-ratio: 1.55;
