@@ -24,7 +24,6 @@
 .primary,
 .safe,
 .danger,
-.outlineDanger,
 .secondary {
   width: 100%;
   min-height: 52px;
@@ -45,17 +44,14 @@
   background: color-mix(in srgb, var(--color-accent) 85%, var(--color-background-primary));
 }
 
-.danger,
-.outlineDanger:hover:not(:disabled) {
+.danger {
   background: var(--color-danger);
   color: var(--color-text-on-danger);
 }
 
-.outlineDanger {
-  min-height: 44px;
-  border: 1px solid var(--color-danger);
-  background: transparent;
-  color: var(--color-danger);
+.danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  opacity: .9;
 }
 
 .secondary {

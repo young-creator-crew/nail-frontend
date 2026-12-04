@@ -71,7 +71,7 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
               onChange={(event) => setDraft((current) => ({ ...current, phone: normalizePhoneInput(event.target.value) }))}
               autoComplete="tel"
               maxLength={16}
-              pattern="\\+[1-9][0-9]{1,14}"
+              pattern={"\\+[1-9][0-9]{1,14}"}
               placeholder="+5511999999999"
               disabled={busy}
               aria-describedby="profile-phone-help"
@@ -87,7 +87,7 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
           <ButtonAction type="submit" className={styles.primary} disabled={busy}>
             {busy ? "Salvando alterações..." : "Salvar alterações"}
           </ButtonAction>
-          <ButtonAction type="button" className={styles.outlineDanger} icon="" disabled={busy} onClick={() => onBack("delete")}>
+          <ButtonAction type="button" className={styles.danger} icon="" disabled={busy} onClick={() => onBack("delete")}>
             Desativar conta
           </ButtonAction>
         </form>
