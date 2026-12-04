@@ -47,6 +47,7 @@ export function Navbar({ role = "visitor", userName = "" }) {
   const accountLabel = isAdmin || role === "client"
     ? userName || (isAdmin ? "Minha conta" : "Meu perfil")
     : "Minha conta"
+  const agendaHref = role === "client" ? "/agenda" : accountHref
   const mobileAccountLabel = role === "visitor"
     ? "Entrar"
     : role === "client"
@@ -92,11 +93,11 @@ export function Navbar({ role = "visitor", userName = "" }) {
               {!isAdmin && (
                 <a
                   className={`${styles.navLink} ${
-                    isActiveLink(accountHref) ? styles.active : ""
+                    isActiveLink(agendaHref) ? styles.active : ""
                   }`}
-                  href={accountHref}
+                  href={agendaHref}
                 >
-                  Meus agendamentos
+                  {role === "client" ? "Minha agenda" : "Meus agendamentos"}
                 </a>
               )}
             </nav>
@@ -131,6 +132,7 @@ export function Navbar({ role = "visitor", userName = "" }) {
       <MobileSidebar
         accountHref={accountHref}
         accountLabel={mobileAccountLabel}
+        agendaHref={role === "client" ? "/agenda" : undefined}
         isAdmin={isAdmin}
         isOpen={isMenuOpen}
         onClose={closeMenu}

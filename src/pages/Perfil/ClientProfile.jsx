@@ -1,41 +1,39 @@
 import { useEffect, useRef, useState } from "react"
 import { loadClientProfile, resolveProfileUserId, saveClientProfile } from "../../features/profile/model/client-profile"
-import { AppointmentTable } from "../../features/profile/ui/AppointmentTable"
+import { AppointmentSection } from "../../features/profile/ui/AppointmentSection"
 import { ProfileDialogs } from "../../features/profile/ui/ProfileDialogs"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
-import { cancelAppointment, listAppointments, rescheduleAppointment } from "../../shared/api/services/appointmentApi"
 import { deactivateProfile } from "../../shared/api/services/profileApi"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { UserIcon } from "../../shared/ui/icons/Icons"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
 import { MarketingFooter } from "../../widgets/marketing-footer/MarketingFooter"
+import { adminNavigationLinks, clientNavigationLinks, publicNavigationLinks } from "../../widgets/marketing-header/navigation"
 import styles from "./ClientProfile.module.css"
 
-const navigationLinks = [
-  { label: "Serviços", href: "/servicos" },
-  { label: "Inspirações", href: "/#inspiration" },
-  { label: "Como funciona", href: "/#how-it-works" },
-  { label: "Dúvidas", href: "/#faq" },
-]
 const footerNavigation = [
-  { title: "Explore", links: [{ label: "Serviços", href: "/servicos" }, { label: "Agendar horário", href: "/agendamento" }] },
+  { title: "Explore", links: [{ label: "Serviços", href: "/servicos" }, { label: "Minha agenda", href: "/agenda" }, { label: "Agendar horário", href: "/agendamento" }] },
   { title: "Sua conta", links: [{ label: "Meu perfil", href: "/perfil" }] },
 ]
 
-export function ClientProfile() {
+const adminFooterNavigation = [
+  { title: "Gestão", links: adminNavigationLinks },
+  { title: "Sua conta", links: [{ label: "Meu perfil", href: "/admin/perfil" }] },
+]
+
+export function ClientProfile({ isAdmin = false }) {
   const [session, setSession] = useState(getSessionUser)
   const userId = resolveProfileUserId(session)
+  const canAccessProfile = Boolean(userId && (!isAdmin || session?.userType === "ADMIN"))
   const [profileState, setProfileState] = useState({ userId: null, reload: -1, data: null, error: "" })
   const [reload, setReload] = useState(0)
   const currentProfile = profileState.userId === userId && profileState.reload === reload
   const profile = currentProfile ? profileState.data : null
   const loadError = currentProfile ? profileState.error : ""
-  const loading = Boolean(userId && !profile && !loadError)
+  const loading = Boolean(canAccessProfile && !profile && !loadError)
   const [overlay, setOverlay] = useState(null)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState("")
-  const [appointmentState, setAppointmentState] = useState({ userId: null, version: -1, upcoming: null, history: null, error: "" })
-  const [appointmentVersion, setAppointmentVersion] = useState(0)
   const returnFocusRef = useRef(null)
   const sessionIdRef = useRef(userId)
 
@@ -61,7 +59,7 @@ export function ClientProfile() {
 
   useEffect(() => {
     const controller = new AbortController()
-    if (!userId) return () => controller.abort()
+    if (!canAccessProfile) return () => controller.abort()
 
     loadClientProfile(userId, { signal: controller.signal })
       .then((response) => {
@@ -79,38 +77,12 @@ export function ClientProfile() {
         }
       })
     return () => controller.abort()
-  }, [userId, reload])
+  }, [userId, reload, canAccessProfile])
 
-  useEffect(() => {
-    if (!userId) return
-    const controller = new AbortController()
-    Promise.all([
-      listAppointments(userId, "upcoming", controller.signal),
-      listAppointments(userId, "history", controller.signal),
-    ]).then(([upcoming, history]) => {
-      if (!controller.signal.aborted) setAppointmentState({ userId, version: appointmentVersion, upcoming, history, error: "" })
-    }).catch((error) => {
-      if (!controller.signal.aborted) setAppointmentState({
-        userId, version: appointmentVersion, upcoming: null, history: null,
-        error: error instanceof Error ? error.message : "Não foi possível carregar os agendamentos.",
-      })
-    })
-    return () => controller.abort()
-  }, [userId, appointmentVersion])
-
-  const appointmentCurrent = appointmentState.userId === userId && appointmentState.version === appointmentVersion
-  const appointmentsLoading = userId && !appointmentCurrent
-
-  const openOverlay = (type, appointment, trigger) => {
-    if (type !== "manage" && !appointment?.id) {
-      setFeedback("Não foi possível identificar o agendamento.")
-      return
-    }
+  const openOverlay = (type, trigger) => {
     if (trigger) returnFocusRef.current = trigger
     setFeedback("")
-    setOverlay((current) => current?.type === "menu" && type === "menu" && current.appointment.id === appointment.id
-      ? null
-      : { type, appointment })
+    setOverlay({ type })
   }
 
   const closeOverlay = () => {
@@ -145,39 +117,26 @@ export function ClientProfile() {
     window.location.assign("/entrar")
   }
 
-  const changeAppointment = async (type, values) => {
-    if (!overlay?.appointment?.id || resolveProfileUserId(getSessionUser()) !== userId) {
-      throw new Error("A sessão mudou. Entre novamente para continuar.")
-    }
-    setSaving(true)
-    try {
-      if (type === "cancel") await cancelAppointment(overlay.appointment.id)
-      else await rescheduleAppointment(overlay.appointment.id, values)
-      if (resolveProfileUserId(getSessionUser()) !== userId) throw new Error("A sessão mudou durante a operação. Confira o agendamento novamente.")
-      setOverlay(null)
-      setFeedback(type === "cancel" ? "Agendamento cancelado." : "Agendamento remarcado.")
-      setAppointmentVersion((current) => current + 1)
-    } finally {
-      setSaving(false)
-    }
-  }
-
   return (
     <div className={styles.page}>
       <MarketingHeader
-        navigationLinks={navigationLinks}
-        loginHref="/perfil"
+        brandHref={isAdmin ? "/admin" : "/"}
+        navigationLinks={isAdmin ? adminNavigationLinks : session ? clientNavigationLinks : publicNavigationLinks}
+        loginHref={isAdmin ? "/admin/perfil" : "/perfil"}
         loginLabel="Meu perfil"
         onLogout={session ? logout : undefined}
         logoutDisabled={saving}
         actionHref="/entrar"
         actionLabel="Entrar"
+        showMobileAccount
       />
       <main className={styles.main}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>SEU ESPAÇO DE CUIDADO</p>
-          <h1>Meu perfil e agendamentos</h1>
-          <p className={styles.description}>Gerencie seu perfil e acompanhe seus agendamentos.</p>
+          <p className={styles.eyebrow}>{isAdmin ? "ESPAÇO DA PROFISSIONAL" : "SEU ESPAÇO DE CUIDADO"}</p>
+          <h1>Meu perfil</h1>
+          <p className={styles.description}>{isAdmin
+            ? "Gerencie seu perfil e acompanhe os próximos agendamentos de todos os clientes."
+            : "Gerencie seu perfil e acompanhe seus próximos agendamentos."}</p>
         </header>
 
         {!userId ? (
@@ -185,6 +144,12 @@ export function ClientProfile() {
             <h2>Entre para acessar seu perfil</h2>
             <p>Não foi possível identificar uma sessão ativa. Entre na sua conta para continuar.</p>
             <ButtonAction className={styles.primary} href="/entrar">Entrar na minha conta</ButtonAction>
+          </section>
+        ) : !canAccessProfile ? (
+          <section className={styles.state} aria-label="Acesso restrito">
+            <h2>Perfil exclusivo para administradores</h2>
+            <p role="alert">Entre com uma conta administrativa para consultar os agendamentos dos clientes.</p>
+            <ButtonAction className={styles.primary} href="/perfil">Ir para meu perfil</ButtonAction>
           </section>
         ) : loading ? (
           <p className={styles.state} role="status">Carregando perfil...</p>
@@ -211,46 +176,32 @@ export function ClientProfile() {
               </div>
               <ButtonAction
                 className={styles.manage}
-                onClick={(event) => openOverlay("manage", null, event.currentTarget)}
+                onClick={(event) => openOverlay("manage", event.currentTarget)}
               >
                 Gerenciar perfil
               </ButtonAction>
             </section>
             {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
             <div className={styles.appointments}>
-              {appointmentsLoading ? <p role="status">Carregando agendamentos...</p> : appointmentCurrent && appointmentState.error ? (
-                <section className={styles.state}>
-                  <p className={styles.error} role="alert">{appointmentState.error}</p>
-                  <ButtonAction className={styles.primary} onClick={() => setAppointmentVersion((current) => current + 1)}>Tentar novamente</ButtonAction>
-                </section>
-              ) : (
-                <>
-                  <AppointmentTable
-                    appointments={appointmentCurrent ? appointmentState.upcoming : null}
-                    onAction={openOverlay}
-                    activeAppointmentId={overlay?.type === "menu" ? overlay.appointment.id : null}
-                    onCloseActions={closeOverlay}
-                    returnFocusRef={returnFocusRef}
-                  />
-                  <AppointmentTable appointments={appointmentCurrent ? appointmentState.history : null} history />
-                </>
-              )}
+              <AppointmentSection
+                key={`${isAdmin}:${userId}`}
+                userId={userId}
+                isAdmin={isAdmin}
+                agendaHref={isAdmin ? "/admin/agenda" : "/agenda"}
+              />
             </div>
           </>
         )}
       </main>
-      <MarketingFooter navigationGroups={footerNavigation} notice="Seu momento, do seu jeito." />
-      {overlay && overlay.type !== "menu" && (
+      <MarketingFooter brandHref={isAdmin ? "/admin" : "/"} navigationGroups={isAdmin ? adminFooterNavigation : footerNavigation} notice="Seu momento, do seu jeito." />
+      {overlay && (
         <ProfileDialogs
           mode={overlay.type}
           profile={profile}
-          appointment={overlay.appointment}
           onClose={closeOverlay}
-          onBack={(type) => setOverlay((current) => ({ ...current, type }))}
+          onBack={(type) => setOverlay({ type })}
           onSave={saveProfile}
           onDeactivate={deactivateAccount}
-          onCancel={() => changeAppointment("cancel")}
-          onReschedule={(values) => changeAppointment("reschedule", values)}
           busy={saving}
           returnFocusRef={returnFocusRef}
         />
