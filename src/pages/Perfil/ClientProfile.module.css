@@ -9,7 +9,7 @@
   width: min(calc(100% - 48px), 1312px);
   min-height: 65vh;
   margin-inline: auto;
-  padding-block: 40px 72px;
+  padding-block: var(--page-content-padding-block);
 }
 
 .intro {
@@ -19,25 +19,22 @@
 .eyebrow {
   margin-bottom: 12px;
   color: var(--color-action-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font: var(--font-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
 }
 
 .intro h1 {
   margin: 0;
-  font-family: "Prata", serif;
-  font-size: clamp(30px, 3.3vw, 44px);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  color: var(--color-text-primary);
+  font: var(--font-page-title);
+  letter-spacing: var(--letter-spacing-page-title);
 }
 
 .description {
   margin-top: 16px;
   color: var(--color-text-secondary);
-  font-size: 15px;
-  line-height: 1.7;
+  font: var(--font-page-subtitle);
 }
 
 .account {
@@ -127,8 +124,6 @@
 }
 
 .appointments {
-  display: grid;
-  gap: 48px;
   margin-top: 48px;
 }
 
@@ -145,8 +140,7 @@
 
 .state h2 {
   color: var(--color-text-primary);
-  font-size: 24px;
-  font-weight: 400;
+  font: var(--font-section-title);
 }
 
 .error {
@@ -162,7 +156,6 @@
 @media (min-width: 768px) {
   .main {
     width: min(calc(100% - 72px), 1312px);
-    padding-bottom: 88px;
   }
 }
 

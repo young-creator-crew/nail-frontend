@@ -1,1 +1,6 @@
-export { AdminAgenda } from "../../features/appointment-management/ui/AdminAgenda"
+import React from "react"
+import { AgendaPage } from "../agenda/AgendaPage"
+
+export function AdminAgenda() {
+  return <AgendaPage isAdmin />
+}

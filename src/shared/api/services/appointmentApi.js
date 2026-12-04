@@ -11,10 +11,18 @@ function validateAppointment(item) {
   return item
 }
 
-export async function listAppointments(userId, view, signal) {
-  const result = await api.get(API_ENDPOINTS.appointments, { params: { userId, view }, signal })
+async function fetchAppointments(params, signal) {
+  const result = await api.get(API_ENDPOINTS.appointments, { params, signal })
   if (!Array.isArray(result)) throw new Error("A API retornou uma lista de agendamentos inválida.")
   return result.map(validateAppointment)
+}
+
+export function listAppointments(userId, view, signal) {
+  return fetchAppointments({ userId, view }, signal)
+}
+
+export function listAllAppointments(view, signal) {
+  return fetchAppointments({ view }, signal)
 }
 
 export async function getAvailableTimes(serviceId, date, signal) {

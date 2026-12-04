@@ -5,6 +5,7 @@ import styles from "./MobileSidebar.module.css"
 export function MobileSidebar({
   accountHref,
   accountLabel = "Minha conta",
+  agendaHref,
   isAdmin,
   isOpen,
   onClose,
@@ -73,6 +74,7 @@ export function MobileSidebar({
             <>
               <a href="/" onClick={onClose}>Início</a>
               <a href="/servicos" onClick={onClose}>Serviços e inspirações</a>
+              {agendaHref && <a href={agendaHref} onClick={onClose}>Minha agenda</a>}
             </>
           )}
           <a href={accountHref} onClick={onClose}>{accountLabel}</a>

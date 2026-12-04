@@ -1,0 +1,84 @@
+.page {
+    min-height: 65vh;
+    padding: var(--page-content-padding-block) 36px;
+}
+
+.content {
+    display: grid;
+    gap: 32px;
+    width: min(100%, 1312px);
+    margin: 0 auto;
+}
+
+.backLink {
+    justify-self: start;
+}
+
+.eyebrow {
+    margin-bottom: 12px;
+    color: var(--color-action-primary);
+    font: var(--font-eyebrow);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.titleRow h1 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font: var(--font-page-title);
+    letter-spacing: var(--letter-spacing-page-title);
+}
+
+.manageServices {
+    min-height: 48px;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.description {
+    margin-top: 12px;
+    color: var(--color-text-secondary);
+    font: var(--font-page-subtitle);
+}
+
+.state {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+}
+
+.state h2 {
+    color: var(--color-text-primary);
+    font: var(--font-section-title);
+}
+
+@media (min-width: 768px) {
+    .description {
+        margin-top: 14px;
+    }
+}
+
+@media (max-width: 767px) {
+    .page {
+        padding-inline: 22px;
+    }
+
+    .titleRow {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+}
