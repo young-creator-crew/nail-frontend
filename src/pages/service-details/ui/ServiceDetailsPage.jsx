@@ -36,6 +36,7 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
   }
 
   const options = service.options ?? []
+  const durations = [...new Set(options.map((option) => option.durationMinutes))]
   const lowestPrice = options.length ? Math.min(...options.map((option) => option.price)) : null
   const formattedPrice = lowestPrice === null ? "Consulte as opções" : new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -62,17 +63,18 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
           <div className={styles.details}>
             <p className={styles.category}>{service.active ? "Serviço disponível" : "Serviço inativo"}</p>
             <h1 className={styles.name}>{service.serviceName}</h1>
-            <p className={styles.price}>{formattedPrice}</p>
             <p className={styles.description}>{service.serviceDescription}</p>
-            <div>
-              {options.map((option) => (
-                <p key={option.idNailServiceOption}>
-                  {option.optionType} · {option.durationMinutes} min · {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(option.price)}
-                </p>
-              ))}
-            </div>
+            {durations.length > 0 && (
+              <ul className={styles.durations} aria-label="Durações do serviço">
+                {durations.map((duration) => (
+                  <li className={styles.durationBadge} key={duration}>{duration} min</li>
+                ))}
+              </ul>
+            )}
 
             <div className={styles.booking}>
+              <p className={styles.priceLabel}>Valor do serviço</p>
+              <p className={styles.price}>{formattedPrice}</p>
               <p className={styles.bookingDescription}>
                 {isAdmin
                   ? "Atualize os dados deste serviço no painel administrativo."
@@ -83,7 +85,7 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
               <ButtonAction
                 className={styles.bookingButton}
                 href={isAdmin
-                  ? `/admin/meus-servicos/editar?id=${service.id}`
+                  ? `/admin/meus-servicos/editar?id=${encodeURIComponent(service.idNailService ?? service.id)}`
                   : service.active
                     ? `/agendamento?serviceId=${encodeURIComponent(service.idNailService ?? service.id)}`
                     : undefined}
