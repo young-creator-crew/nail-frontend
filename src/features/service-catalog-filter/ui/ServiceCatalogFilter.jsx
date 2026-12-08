@@ -31,24 +31,15 @@ export function ServiceCatalogFilter({
       </div>
 
       <div className={styles.search}>
-        <svg
-          className={styles.searchIcon}
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="10.8" cy="10.8" r="6.8" />
-          <path d="m16 16 4 4" />
-        </svg>
         <Input
           label="Buscar um serviço"
-          labelClassName={styles.visuallyHidden}
+          labelClassName={styles.searchLabel}
           wrapperClassName={styles.searchField}
           className={styles.searchControl}
           type="search"
           value={searchTerm}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Buscar um serviço"
+          placeholder="Digite o nome do serviço"
         />
       </div>
     </div>

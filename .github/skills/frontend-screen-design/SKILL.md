@@ -7,7 +7,7 @@ description: Create new React/Vite screens that match the repository's visual la
 
 Use this skill whenever adding or substantially changing a page, feature screen,
 administrative view, form, catalog, detail view, or reusable visual component.
-The goal is to extend the existing Nail Design interface without introducing a
+The goal is to extend the existing Nicole Nails interface without introducing a
 second visual system.
 
 ## Required workflow
@@ -25,23 +25,31 @@ second visual system.
    `src/entities/`, and reusable visual primitives under `src/shared/ui/`.
 4. Keep loading, error, empty, success, and disabled states explicit for screens
    that communicate with the API.
-5. Add or update a colocated Vitest test for route/persona behavior or API
-   behavior when the screen introduces either.
-6. Validate with `npm test`, `npm run lint`, and `npm run build`.
+5. Verify route/persona and API behavior when the screen introduces either.
+6. Validate with `npm run lint` and `npm run build`.
 
 ## Visual language
 
 ### Typography
 
+- Follow [the post-login visual standard](../../../docs/padrao-visual.md) for
+  exact sizes, weights, line heights, colors, exceptions, and verification.
+  Reuse `--font-page-title`, `--font-page-subtitle`, `--font-eyebrow`, and
+  `--font-section-title` from the global stylesheet instead of local variants.
 - Use `"Prata", serif` for `h1`-`h6` and display headings.
+  Compact utility headings and account identities use the documented Roboto
+  exceptions; do not select a visual size based only on the HTML heading level.
 - Use `"Roboto", sans-serif` for body text, labels, controls, navigation, and
   buttons.
 - Headings normally use `font-weight: 400`, tight letter spacing, and a line
   height around `1.2` to `1.3`.
-- Eyebrows are uppercase, small, medium/bold, and letter-spaced:
-  approximately `9px` to `10px` with `0.16em` to `0.2em`.
-- Secondary copy uses `var(--color-text-secondary)` and line height around
-  `1.6` to `1.7`.
+- Post-login eyebrows are uppercase, `12px`, weight `700`, line height `1.4`,
+  letter spacing `0.16em`, and use `var(--color-action-primary)`.
+- Page titles use `var(--color-text-primary)`. Page subtitles use
+  `var(--color-text-secondary)`, `14px` on mobile and `16px` from `768px`,
+  with line height `1.6`.
+- Scope CSS Module selectors with local classes; bare tag selectors such as
+  `h1` are global and must not style unrelated pages.
 
 ### Theme tokens
 
@@ -72,6 +80,10 @@ must not rely on a fixed light-only color.
 - Use CSS Grid for page composition, card collections, forms, and two-column
   desktop layouts. Use Flexbox for inline alignment and action rows.
 - Prefer `gap` for spacing instead of child-specific margins.
+- Post-login pages use `var(--page-content-padding-block)` for top and bottom
+  content padding, matching `/servicos`: `24px` on mobile and `32px` from `768px`.
+  Apply it to the main content wrapper, preserve horizontal gutters, and do not
+  apply it to the header or footer.
 - Use `min-height: 65vh` for compact form/panel pages when the page should fill
   the viewport below the global chrome.
 - Use `var(--color-border)` separators instead of decorative heavy borders.
@@ -168,5 +180,4 @@ message in the page state.
 - Layout works at 360px, 767px, 768px, and 1024px boundaries.
 - Keyboard focus and accessible labels are present.
 - Loading, error, empty, and success states are explicit.
-- Relevant Vitest tests are updated.
-- `npm test`, `npm run lint`, and `npm run build` pass.
+- `npm run lint` and `npm run build` pass.

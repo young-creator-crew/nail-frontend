@@ -2,6 +2,8 @@ import { useState } from "react"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { Input } from "../../../shared/ui/text-input/Input"
+import { Modal } from "../../../shared/ui/modal/Modal"
+import { toast } from "../../../shared/ui/toast/toast"
 import styles from "./ServiceForm.module.css"
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"]
@@ -22,7 +24,6 @@ export function ServiceForm({
 }) {
   const [form, setForm] = useState(() => ({
     name: initialService?.serviceName ?? "",
-    category: initialService?.category ?? "",
     description: initialService?.serviceDescription ?? "",
     price: initialService?.options?.[0]?.price ?? "",
     estimatedDurationMinutes: initialService?.options?.[0]?.durationMinutes ?? "",
@@ -33,6 +34,11 @@ export function ServiceForm({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+
+  const reportError = (message) => {
+    setFeedback(message)
+    toast.error(message)
+  }
 
   const updateField = (event) => {
     const { name, value } = event.target
@@ -48,11 +54,11 @@ export function ServiceForm({
       return
     }
     if (!allowedImageTypes.includes(image.type)) {
-      setFeedback("Escolha uma imagem JPEG, PNG ou WebP.")
+      reportError("Escolha uma imagem JPEG, PNG ou WebP.")
       return
     }
     if (image.size > maxImageSize) {
-      setFeedback("A imagem deve ter no máximo 5 MB.")
+      reportError("A imagem deve ter no máximo 5 MB.")
       return
     }
 
@@ -63,11 +69,11 @@ export function ServiceForm({
         setSelectedImage(image)
         setImagePreview(reader.result)
       } else {
-        setFeedback("Não foi possível carregar a prévia da imagem.")
+        reportError("Não foi possível carregar a prévia da imagem.")
       }
     }
     reader.onerror = () => {
-      setFeedback("Não foi possível carregar a prévia da imagem.")
+      reportError("Não foi possível carregar a prévia da imagem.")
     }
     reader.readAsDataURL(image)
   }
@@ -85,7 +91,7 @@ export function ServiceForm({
         image: selectedImage,
       })
     } catch (error) {
-      setFeedback(getErrorMessage(error, "Não foi possível salvar o serviço."))
+      reportError(getErrorMessage(error, "Não foi possível salvar o serviço."))
     } finally {
       setIsSubmitting(false)
     }
@@ -97,7 +103,7 @@ export function ServiceForm({
     try {
       await onDelete()
     } catch (error) {
-      setFeedback(getErrorMessage(error, "Não foi possível desativar o serviço."))
+      reportError(getErrorMessage(error, "Não foi possível desativar o serviço."))
       setIsDeleting(false)
     }
   }
@@ -116,7 +122,7 @@ export function ServiceForm({
     return (
       <main className={styles.page}>
         <div className={styles.content}>
-          <ButtonBack href="/admin/meus-servicos">Meus serviços</ButtonBack>
+          <ButtonBack className={styles.backLink} href="/admin/meus-servicos">Meus serviços</ButtonBack>
           <p className={styles.error} role="alert">{loadError}</p>
         </div>
       </main>
@@ -126,13 +132,16 @@ export function ServiceForm({
   return (
     <main className={styles.page}>
       <div className={styles.content}>
+        <header className={styles.header}>
+          <p className={styles.eyebrow}>Seu portfólio, do seu jeito</p>
+          <h1 className={styles.title}>{isEditing ? "Editar serviço" : "Novo serviço"}</h1>
+          <p className={styles.description}>{isEditing ? "Atualize as informações do seu serviço." : "Apresente um novo cuidado com a sua assinatura."}</p>
+        </header>
         <ButtonBack href="/admin/meus-servicos">Meus serviços</ButtonBack>
-        <h1 className={styles.title}>
-          {isEditing ? "Editar serviço" : "Novo serviço"}
-        </h1>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.imageField}>
+            <p className={styles.eyebrow}>Foto do serviço</p>
             <input
               accept="image/jpeg,image/png,image/webp"
               className={styles.fileInput}
@@ -147,6 +156,7 @@ export function ServiceForm({
                 <span className={styles.imagePrompt}>
                   <span className={styles.plus} aria-hidden="true">+</span>
                   Adicionar foto do serviço
+                  <span className={styles.imageHelp}>Escolha uma imagem que valorize o seu trabalho.</span>
                 </span>
                 )}
             </label>
@@ -155,25 +165,18 @@ export function ServiceForm({
                 {selectedImage ? "Trocar foto" : "Alterar foto"}
               </label>
             )}
+            <p className={styles.imageHelp}>A fotografia é o primeiro contato com o seu cuidado.</p>
           </div>
 
           <div className={styles.fields}>
             <Input
               autoComplete="off"
               label="Título do serviço"
+              labelClassName={styles.label}
               name="name"
               onChange={updateField}
               required
               value={form.name}
-            />
-
-            <Input
-              autoComplete="off"
-              label="Categoria"
-              name="category"
-              onChange={updateField}
-              placeholder="Ex.: Manicure"
-              value={form.category}
             />
 
             <div className={styles.field}>
@@ -193,6 +196,7 @@ export function ServiceForm({
 
             <Input
               label="Preço (R$)"
+              labelClassName={styles.label}
               min="0"
               name="price"
               onChange={updateField}
@@ -204,6 +208,7 @@ export function ServiceForm({
 
             <Input
               label="Duração estimada (minutos)"
+              labelClassName={styles.label}
               min="1"
               name="estimatedDurationMinutes"
               onChange={updateField}
@@ -213,14 +218,26 @@ export function ServiceForm({
               value={form.estimatedDurationMinutes}
             />
 
-            {feedback && (
+            {feedback && !isConfirmingDelete && (
               <p className={styles.feedback} role="alert">{feedback}</p>
             )}
+          </div>
 
+          <div className={styles.actions}>
+            {isEditing && (
+              <button
+                className={styles.deleteButton}
+                disabled={isSubmitting || isDeleting}
+                onClick={() => { setFeedback(""); setIsConfirmingDelete(true) }}
+                type="button"
+              >
+                Desativar serviço
+              </button>
+            )}
+            <ButtonAction className={styles.cancelButton} disabled={isSubmitting || isDeleting} onClick={() => window.location.assign("/admin/meus-servicos")}>Cancelar</ButtonAction>
             <ButtonAction
               className={styles.submitButton}
               disabled={isSubmitting || isDeleting}
-              icon="✓"
               type="submit"
             >
               {isSubmitting
@@ -229,44 +246,23 @@ export function ServiceForm({
                   ? "Salvar alterações"
                   : "Salvar serviço"}
             </ButtonAction>
-
-            {isEditing && (
-              isConfirmingDelete ? (
-                <div className={styles.deleteConfirmation} role="alertdialog" aria-labelledby="delete-service-title">
-                  <p id="delete-service-title">Deseja desativar este serviço?</p>
-                  <div className={styles.deleteActions}>
-                    <button
-                      className={styles.cancelDeleteButton}
-                      disabled={isDeleting}
-                      onClick={() => setIsConfirmingDelete(false)}
-                      type="button"
-                    >
-                      Cancelar
-                    </button>
-                    <ButtonAction
-                      className={styles.confirmDeleteButton}
-                      disabled={isDeleting || isSubmitting}
-                      icon="×"
-                      onClick={handleDelete}
-                    >
-                      {isDeleting ? "Desativando..." : "Confirmar desativação"}
-                    </ButtonAction>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  className={styles.deleteButton}
-                  disabled={isSubmitting || isDeleting}
-                  onClick={() => setIsConfirmingDelete(true)}
-                  type="button"
-                >
-                  Desativar serviço
-                </button>
-              )
-            )}
           </div>
         </form>
       </div>
+      {isConfirmingDelete && (
+        <Modal title="Desativar serviço?" eyebrow="CONFIRMAR AÇÃO" wide busy={isDeleting} onClose={() => setIsConfirmingDelete(false)}>
+          <div className={styles.deleteConfirmation}>
+            <p>Deseja desativar este serviço do seu portfólio?</p>
+            {feedback && <p className={styles.feedback} role="alert">{feedback}</p>}
+            <div className={styles.deleteActions}>
+              <ButtonAction className={styles.cancelButton} disabled={isDeleting} onClick={() => setIsConfirmingDelete(false)} data-initial-focus>Manter serviço</ButtonAction>
+              <ButtonAction className={styles.confirmDeleteButton} disabled={isDeleting} icon="" onClick={handleDelete}>
+                {isDeleting ? "Desativando..." : "Confirmar desativação"}
+              </ButtonAction>
+            </div>
+          </div>
+        </Modal>
+      )}
     </main>
   )
 }

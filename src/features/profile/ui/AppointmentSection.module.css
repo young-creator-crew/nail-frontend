@@ -1,0 +1,24 @@
+.section {
+  display: grid;
+  gap: 48px;
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.feedback {
+  color: var(--color-action-primary);
+  font-size: 14px;
+}

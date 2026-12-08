@@ -3,6 +3,7 @@ import logo from "../../shared/assets/Logo.svg"
 import menuIcon from "../../shared/assets/Menu.svg"
 import profileIcon from "../../shared/assets/Perfil.svg"
 import { MobileSidebar } from "../mobile-sidebar/MobileSidebar"
+import { MoonIcon } from "../../shared/ui/icons/Icons"
 import styles from "./Navbar.module.css"
 
 const visitorLinks = [
@@ -46,6 +47,7 @@ export function Navbar({ role = "visitor", userName = "" }) {
   const accountLabel = isAdmin || role === "client"
     ? userName || (isAdmin ? "Minha conta" : "Meu perfil")
     : "Minha conta"
+  const agendaHref = role === "client" ? "/agenda" : accountHref
   const mobileAccountLabel = role === "visitor"
     ? "Entrar"
     : role === "client"
@@ -91,11 +93,11 @@ export function Navbar({ role = "visitor", userName = "" }) {
               {!isAdmin && (
                 <a
                   className={`${styles.navLink} ${
-                    isActiveLink(accountHref) ? styles.active : ""
+                    isActiveLink(agendaHref) ? styles.active : ""
                   }`}
-                  href={accountHref}
+                  href={agendaHref}
                 >
-                  Meus agendamentos
+                  {role === "client" ? "Minha agenda" : "Meus agendamentos"}
                 </a>
               )}
             </nav>
@@ -104,9 +106,9 @@ export function Navbar({ role = "visitor", userName = "" }) {
           <a
             className={styles.logo}
             href={isAdmin ? "/admin" : "/"}
-            aria-label="Nail Design - página inicial"
+            aria-label="Nicole Nails - página inicial"
           >
-            <img src={logo} alt="Nail Design" />
+            <img src={logo} alt="Nicole Nails" />
           </a>
 
           <div className={styles.actions}>
@@ -116,7 +118,7 @@ export function Navbar({ role = "visitor", userName = "" }) {
               aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"}
               onClick={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
             >
-              <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+              {theme === "light" ? <MoonIcon /> : <span aria-hidden="true">☀</span>}
             </button>
 
             <a className={styles.accountLink} href={accountHref}>
@@ -130,6 +132,7 @@ export function Navbar({ role = "visitor", userName = "" }) {
       <MobileSidebar
         accountHref={accountHref}
         accountLabel={mobileAccountLabel}
+        agendaHref={role === "client" ? "/agenda" : undefined}
         isAdmin={isAdmin}
         isOpen={isMenuOpen}
         onClose={closeMenu}

@@ -1,0 +1,105 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font: 400 14px/1.5 "Roboto", sans-serif;
+}
+
+.details,
+.size,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.details {
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.size {
+  gap: 8px;
+}
+
+.size select {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.summary {
+  white-space: nowrap;
+}
+
+.controls {
+  gap: 6px;
+  margin-left: auto;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background-primary);
+  color: var(--color-action-primary);
+  font: 500 14px/1.5 "Roboto", sans-serif;
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled):not([aria-current="page"]) {
+  border-color: var(--color-action-primary);
+  background: var(--color-surface);
+}
+
+.controls button[aria-current="page"] {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+}
+
+.controls button:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.controls button:focus-visible,
+.size select:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+
+.reverse {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 767px) {
+  .details,
+  .controls {
+    width: 100%;
+  }
+
+  .controls {
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .controls button {
+    min-width: 32px;
+    padding-inline: 4px;
+  }
+}

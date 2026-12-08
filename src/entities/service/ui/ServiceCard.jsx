@@ -8,17 +8,23 @@ export function ServiceCard({
   isAdmin = false,
   name,
   price,
+  priceFallback,
+  options,
   href,
+  headingAs: Heading = "h2",
+  actionLabel = isAdmin ? "Editar serviço" : "Ver detalhes",
 }) {
-  const formattedPrice = typeof price === "number"
+  const prices = (options ?? []).map((option) => option.price).filter(Number.isFinite)
+  const displayPrice = typeof price === "number" ? price : prices.length ? Math.min(...prices) : price
+  const formattedPrice = typeof displayPrice === "number"
     ? new Intl.NumberFormat("pt-BR", {
         style: "currency",
         currency: "BRL",
-      }).format(price)
-    : price
+      }).format(displayPrice)
+    : displayPrice ?? priceFallback
 
   return (
-    <a className={styles.card} href={href} aria-label={`${name}: ver detalhes`}>
+    <a className={styles.card} href={href} aria-label={`${name}: ${actionLabel.toLocaleLowerCase("pt-BR")}`}>
       <div className={styles.imageWrapper}>
         {image ? (
           <img className={styles.image} src={image} alt={imageAlt} loading="lazy" />
@@ -26,15 +32,14 @@ export function ServiceCard({
           <div className={styles.imagePlaceholder} aria-hidden="true" />
         )}
         {category && <span className={styles.category}>{category}</span>}
-        <span className={styles.arrow} aria-hidden="true">↗</span>
       </div>
       <div className={styles.content}>
-        <h2 className={styles.name}>{name}</h2>
+        <Heading className={styles.name}>{name}</Heading>
         {description && <p className={styles.description}>{description}</p>}
+        {formattedPrice != null && <strong className={styles.price}>{formattedPrice}</strong>}
         <div className={styles.footer}>
-          <strong className={styles.price}>{formattedPrice}</strong>
           <span className={styles.action}>
-            {isAdmin ? "Editar serviço" : "Ver detalhes"} <span aria-hidden="true">→</span>
+            {actionLabel} <span aria-hidden="true">↗</span>
           </span>
         </div>
       </div>
