@@ -33,6 +33,13 @@ function formatMoney(value) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value)
 }
 
+function colorWithOpacity(color, opacityHex = "33") {
+  if (typeof color !== "string") return color
+  const value = color.trim()
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) return `${value}${opacityHex}`
+  return value
+}
+
 function getInitialPeriod() {
   const endDate = new Date()
   const startDate = new Date(endDate)
@@ -183,22 +190,25 @@ export function AdminDashboard() {
     }
 
     chartInstanceRef.current = new Chart(chartRef.current, {
-      type: "line",
+      type: "bar",
       data: {
         labels,
         datasets: [
           {
+            type: "bar",
             label: "Criados",
             data: chartDaily.map((item) => item.created),
             borderColor: createdColor,
-            backgroundColor: createdColor,
-            borderWidth: 3,
-            tension: 0.35,
-            pointRadius: 3,
-            pointHoverRadius: 5,
+            backgroundColor: colorWithOpacity(createdColor),
+            borderWidth: 1,
+            borderRadius: { topLeft: 5, topRight: 5 },
+            barPercentage: 0.56,
+            categoryPercentage: 0.8,
             hidden: !showCreated,
+            order: 1,
           },
           {
+            type: "line",
             label: "Concluídos",
             data: chartDaily.map((item) => item.completed),
             borderColor: completedColor,
@@ -207,7 +217,9 @@ export function AdminDashboard() {
             tension: 0.35,
             pointRadius: 3,
             pointHoverRadius: 5,
+            fill: false,
             hidden: !showCompleted,
+            order: 0,
           },
         ],
       },
@@ -226,21 +238,22 @@ export function AdminDashboard() {
           intersect: false,
         },
         scales: {
-          x: {
-            grid: { display: false },
-            title: {
-              display: true,
-              text: "Dia do período",
+            x: {
+              grid: { display: false, drawBorder: false },
+              title: {
+                display: true,
+                text: "Dia do período",
               color: "#67665f",
               font: { size: 12, family: "Roboto" },
             },
-          },
-          y: {
-            beginAtZero: true,
-            ticks: { precision: 0 },
-            title: {
-              display: true,
-              text: "Nº de agendamentos",
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 },
+              grid: { drawBorder: false },
+              title: {
+                display: true,
+                text: "Nº de agendamentos",
               color: "#67665f",
               font: { size: 12, family: "Roboto" },
             },
@@ -311,98 +324,100 @@ export function AdminDashboard() {
               </div>
             </section>
 
-            <section className={styles.kpis} aria-label="Indicadores do dashboard">
-              <article className={styles.card}>
-                <div className={styles.cardTop}><span>Agendamentos cancelados</span><span className={styles.icon}><CalendarIcon /></span></div>
-                <strong>{String(dashboard.cancelledTotal).padStart(2, "0")}</strong>
-                <small className={styles.positive}><em>{`${dashboard.cancellationRate.toFixed(2)}% de taxa no período`}</em></small>
-              </article>
+            <section className={styles.analyticsGrid} aria-label="Painel analítico">
+              <section className={styles.kpis} aria-label="Indicadores do dashboard">
+                <article className={`${styles.card} ${styles.highlight}`}>
+                  <div className={styles.cardTop}><span>Estimativa de ganhos</span><span className={styles.icon}><WalletIcon /></span></div>
+                  <strong>{formatMoney(dashboard.completedRevenue)}</strong>
+                  <small>{`${completedTotalPeriod} atendimentos concluídos`}</small>
+                </article>
 
-              <article className={`${styles.card} ${styles.highlight}`}>
-                <div className={styles.cardTop}><span>Estimativa de ganhos</span><span className={styles.icon}><WalletIcon /></span></div>
-                <strong>{formatMoney(dashboard.completedRevenue)}</strong>
-                <small>{`${completedTotalPeriod} atendimentos concluídos`}</small>
-              </article>
+                <article className={styles.card}>
+                  <div className={styles.cardTop}><span>Agendamentos cancelados</span><span className={styles.icon}><CalendarIcon /></span></div>
+                  <strong>{String(dashboard.cancelledTotal).padStart(2, "0")}</strong>
+                  <small className={styles.positive}><em>{`${dashboard.cancellationRate.toFixed(2)}% de taxa no período`}</em></small>
+                </article>
 
-              <article className={styles.card}>
-                <div className={styles.cardTop}><span>Dia de maior movimento</span><span className={styles.icon}><CalendarIcon /></span></div>
-                <strong>{dashboard.busiestDay ? formatWeekDay(dashboard.busiestDay.date) : "—"}</strong>
-                <small>{dashboard.busiestDay ? `${formatShortDate(dashboard.busiestDay.date)} · ${dashboard.busiestDay.created} agendamentos criados` : "Sem dados suficientes"}</small>
-              </article>
-            </section>
+                <article className={styles.card}>
+                  <div className={styles.cardTop}><span>Dia de maior movimento</span><span className={styles.icon}><CalendarIcon /></span></div>
+                  <strong>{dashboard.busiestDay ? formatWeekDay(dashboard.busiestDay.date) : "—"}</strong>
+                  <small>{dashboard.busiestDay ? `${formatShortDate(dashboard.busiestDay.date)} · ${dashboard.busiestDay.created} agendamentos criados` : "Sem dados suficientes"}</small>
+                </article>
+              </section>
 
-            <section className={styles.chartPanel} aria-label="Evolução de agendamentos">
-              <div className={styles.chartHeader}>
-                <div>
-                  <p className={styles.eyebrow}>ACOMPANHE SUA EVOLUÇÃO</p>
-                  <h2>Agendamentos criados e concluídos</h2>
-                  <p className={styles.chartDescription}>
-                    {`Criados e concluídos nos últimos ${visibleDays} dias do período ·`}
-                    {` ${chartDaily[0] ? formatShortDate(chartDaily[0].date) : "--/--"} — ${chartDaily.at(-1) ? formatShortDate(chartDaily.at(-1).date) : "--/--"}`}
-                  </p>
+              <section className={styles.chartPanel} aria-label="Evolução de agendamentos">
+                <div className={styles.chartHeader}>
+                  <div>
+                    <p className={styles.eyebrow}>ACOMPANHE SUA EVOLUÇÃO</p>
+                    <h2>Agendamentos criados e concluídos</h2>
+                    <p className={styles.chartDescription}>
+                      {`Criados e concluídos nos últimos ${visibleDays} dias do período ·`}
+                      {` ${chartDaily[0] ? formatShortDate(chartDaily[0].date) : "--/--"} — ${chartDaily.at(-1) ? formatShortDate(chartDaily.at(-1).date) : "--/--"}`}
+                    </p>
+                  </div>
+                  <p className={styles.periodBadge}>{`${visibleDays} dias`}</p>
                 </div>
-                <p className={styles.periodBadge}>{`${visibleDays} dias`}</p>
-              </div>
 
-              <div className={styles.totals}>
-                <span><i className={styles.createdDot} /><b>{createdTotal}</b>criados no período</span>
-                <span><i className={styles.completedDot} /><b>{completedTotal}</b>concluídos no período</span>
-              </div>
+                <div className={styles.totals}>
+                  <span><i className={styles.createdDot} /><b>{createdTotal}</b>criados no período</span>
+                  <span><i className={styles.completedDot} /><b>{completedTotal}</b>concluídos no período</span>
+                </div>
 
-              <div className={styles.legend}>
-                <button
-                  className={showCreated ? "" : styles.hiddenSeries}
-                  type="button"
-                  onClick={() => setShowCreated((current) => !current)}
-                >
-                  <i className={styles.createdDot} />Criados
+                <div className={styles.legend}>
+                  <button
+                    className={showCreated ? "" : styles.hiddenSeries}
+                    type="button"
+                    onClick={() => setShowCreated((current) => !current)}
+                  >
+                    <i className={styles.createdDot} />Criados
+                  </button>
+                  <button
+                    className={showCompleted ? "" : styles.hiddenSeries}
+                    type="button"
+                    onClick={() => setShowCompleted((current) => !current)}
+                  >
+                    <i className={styles.completedDot} />Concluídos
+                  </button>
+                </div>
+
+                <div className={styles.chartCanvas}>
+                  {chartDaily.length > 0 ? (
+                    <canvas ref={chartRef} aria-label="Gráfico de barras e linha de agendamentos" role="img" />
+                  ) : (
+                    <p role="status">Nenhum dado diário disponível para este período.</p>
+                  )}
+                </div>
+
+                {chartDaily.length > 0 && <p className={styles.chartHint}>Passe o mouse ou toque no gráfico para ver os detalhes.</p>}
+
+                <button className={styles.tableToggle} type="button" onClick={() => setShowTable((current) => !current)}>
+                  {showTable ? "Ocultar tabela" : "Ver dados em tabela"} <ArrowUpRightIcon />
                 </button>
-                <button
-                  className={showCompleted ? "" : styles.hiddenSeries}
-                  type="button"
-                  onClick={() => setShowCompleted((current) => !current)}
-                >
-                  <i className={styles.completedDot} />Concluídos
-                </button>
-              </div>
 
-              <div className={styles.chartCanvas}>
-                {chartDaily.length > 0 ? (
-                  <canvas ref={chartRef} aria-label="Gráfico de linha de agendamentos" role="img" />
-                ) : (
-                  <p role="status">Nenhum dado diário disponível para este período.</p>
-                )}
-              </div>
-
-              {chartDaily.length > 0 && <p className={styles.chartHint}>Passe o mouse ou toque no gráfico para ver os detalhes.</p>}
-
-              <button className={styles.tableToggle} type="button" onClick={() => setShowTable((current) => !current)}>
-                {showTable ? "Ocultar tabela" : "Ver dados em tabela"} <ArrowUpRightIcon />
-              </button>
-
-              {showTable && (
-                <div className={styles.tableWrap}>
-                  <p>{`Agendamentos · ${chartDaily[0] ? formatShortDate(chartDaily[0].date) : "--/--"} — ${chartDaily.at(-1) ? formatShortDate(chartDaily.at(-1).date) : "--/--"}`}</p>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Data</th>
-                        <th>Criados</th>
-                        <th>Concluídos</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {chartDaily.map((item) => (
-                        <tr key={item.date}>
-                          <td>{formatShortDate(item.date)}</td>
-                          <td>{item.created}</td>
-                          <td>{item.completed}</td>
+                {showTable && (
+                  <div className={styles.tableWrap}>
+                    <p>{`Agendamentos · ${chartDaily[0] ? formatShortDate(chartDaily[0].date) : "--/--"} — ${chartDaily.at(-1) ? formatShortDate(chartDaily.at(-1).date) : "--/--"}`}</p>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Data</th>
+                          <th>Criados</th>
+                          <th>Concluídos</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {chartDaily.map((item) => (
+                          <tr key={item.date}>
+                            <td>{formatShortDate(item.date)}</td>
+                            <td>{item.created}</td>
+                            <td>{item.completed}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
             </section>
 
             <section className={styles.support}>

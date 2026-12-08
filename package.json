@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "mock:api": "node mock-api.mjs"
   },
   "dependencies": {
     "axios": "^1.20.0",
