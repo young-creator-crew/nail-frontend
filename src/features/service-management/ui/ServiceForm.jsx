@@ -3,6 +3,7 @@ import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { Modal } from "../../../shared/ui/modal/Modal"
+import { toast } from "../../../shared/ui/toast/toast"
 import styles from "./ServiceForm.module.css"
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"]
@@ -34,6 +35,11 @@ export function ServiceForm({
   const [isDeleting, setIsDeleting] = useState(false)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
+  const reportError = (message) => {
+    setFeedback(message)
+    toast.error(message)
+  }
+
   const updateField = (event) => {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
@@ -48,11 +54,11 @@ export function ServiceForm({
       return
     }
     if (!allowedImageTypes.includes(image.type)) {
-      setFeedback("Escolha uma imagem JPEG, PNG ou WebP.")
+      reportError("Escolha uma imagem JPEG, PNG ou WebP.")
       return
     }
     if (image.size > maxImageSize) {
-      setFeedback("A imagem deve ter no máximo 5 MB.")
+      reportError("A imagem deve ter no máximo 5 MB.")
       return
     }
 
@@ -63,11 +69,11 @@ export function ServiceForm({
         setSelectedImage(image)
         setImagePreview(reader.result)
       } else {
-        setFeedback("Não foi possível carregar a prévia da imagem.")
+        reportError("Não foi possível carregar a prévia da imagem.")
       }
     }
     reader.onerror = () => {
-      setFeedback("Não foi possível carregar a prévia da imagem.")
+      reportError("Não foi possível carregar a prévia da imagem.")
     }
     reader.readAsDataURL(image)
   }
@@ -85,7 +91,7 @@ export function ServiceForm({
         image: selectedImage,
       })
     } catch (error) {
-      setFeedback(getErrorMessage(error, "Não foi possível salvar o serviço."))
+      reportError(getErrorMessage(error, "Não foi possível salvar o serviço."))
     } finally {
       setIsSubmitting(false)
     }
@@ -97,7 +103,7 @@ export function ServiceForm({
     try {
       await onDelete()
     } catch (error) {
-      setFeedback(getErrorMessage(error, "Não foi possível desativar o serviço."))
+      reportError(getErrorMessage(error, "Não foi possível desativar o serviço."))
       setIsDeleting(false)
     }
   }

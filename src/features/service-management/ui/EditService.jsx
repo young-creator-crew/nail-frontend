@@ -5,6 +5,7 @@ import {
   updateService,
 } from "../../../entities/service/api/serviceApi"
 import { ServiceForm } from "./ServiceForm"
+import { redirectWithToast } from "../../../shared/ui/toast/toast"
 
 function getErrorMessage(error) {
   return error?.response?.data?.message
@@ -63,12 +64,12 @@ export function EditService() {
       }],
       addons: [],
     }, updatedService.image)
-    window.location.assign("/admin/meus-servicos")
+    redirectWithToast("/admin/meus-servicos", "Serviço atualizado com sucesso.")
   }
 
   const handleDelete = async () => {
     await deactivateService(serviceId)
-    window.location.assign("/admin/meus-servicos")
+    redirectWithToast("/admin/meus-servicos", "Serviço desativado com sucesso.")
   }
 
   return (
