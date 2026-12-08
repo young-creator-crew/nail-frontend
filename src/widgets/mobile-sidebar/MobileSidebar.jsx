@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { clearSessionUser } from "../../shared/auth/session"
+import { redirectWithToast } from "../../shared/ui/toast/toast"
 import styles from "./MobileSidebar.module.css"
 
 export function MobileSidebar({
@@ -13,7 +14,7 @@ export function MobileSidebar({
   const handleLogout = () => {
     clearSessionUser()
     onClose()
-    window.location.assign("/entrar")
+    redirectWithToast("/entrar", "Você saiu da conta.")
   }
 
   useEffect(() => {

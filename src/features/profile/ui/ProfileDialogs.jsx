@@ -4,6 +4,7 @@ import { Modal } from "../../../shared/ui/modal/Modal"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { formatAppointmentDate, formatAppointmentPrice } from "../model/appointment-display"
 import { normalizePhoneInput } from "../model/phone-number"
+import { toast } from "../../../shared/ui/toast/toast"
 import styles from "./ProfileDialogs.module.css"
 
 const titles = {
@@ -36,7 +37,9 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
       else if (mode === "reschedule" && onReschedule) await onReschedule({ date: draft.date, time: draft.time })
       else throw new Error("Esta ação ainda não está disponível.")
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Não foi possível atualizar os dados.")
+      const message = saveError instanceof Error ? saveError.message : "Não foi possível atualizar os dados."
+      setError(message)
+      toast.error(message)
     } finally {
       submitting.current = false
     }

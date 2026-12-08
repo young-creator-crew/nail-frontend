@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { cancelAppointment, listAllAppointments, listAppointments, rescheduleAppointment } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
+import { toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { resolveProfileUserId } from "../model/client-profile"
 import { AppointmentTable } from "./AppointmentTable"
@@ -45,6 +46,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
   const openOverlay = (type, appointment, trigger) => {
     if (!appointment?.id) {
       setFeedback("Não foi possível identificar o agendamento.")
+      toast.error("Não foi possível identificar o agendamento.")
       return
     }
     if (trigger) returnFocusRef.current = trigger
@@ -71,6 +73,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
       }
       setOverlay(null)
       setFeedback(type === "cancel" ? "Agendamento cancelado." : "Agendamento remarcado.")
+      toast.success(type === "cancel" ? "Agendamento cancelado." : "Agendamento remarcado.")
       setVersion((previous) => previous + 1)
     } finally {
       setSaving(false)
