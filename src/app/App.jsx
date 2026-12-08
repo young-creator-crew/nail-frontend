@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { clearSessionUser, getSessionUser } from "../shared/auth/session"
+import { ToastViewport } from "../shared/ui/toast/ToastViewport"
+import { redirectWithToast } from "../shared/ui/toast/toast"
 import { Footer } from "../widgets/Footer/Footer"
 import { Navbar } from "../widgets/Navbar/Navbar"
 import { MarketingFooter } from "../widgets/marketing-footer/MarketingFooter"
@@ -52,11 +54,12 @@ function App() {
       ]
   const logout = () => {
     clearSessionUser()
-    window.location.assign("/entrar")
+    redirectWithToast("/entrar", "Você saiu da conta.")
   }
 
   return (
     <>
+      <ToastViewport />
       {usesMarketingShell && (
         <MarketingHeader
           brandHref={isAdmin ? "/admin" : "/"}
