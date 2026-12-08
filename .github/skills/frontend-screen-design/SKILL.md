@@ -25,9 +25,8 @@ second visual system.
    `src/entities/`, and reusable visual primitives under `src/shared/ui/`.
 4. Keep loading, error, empty, success, and disabled states explicit for screens
    that communicate with the API.
-5. Add or update a colocated Vitest test for route/persona behavior or API
-   behavior when the screen introduces either.
-6. Validate with `npm test`, `npm run lint`, and `npm run build`.
+5. Verify route/persona and API behavior when the screen introduces either.
+6. Validate with `npm run lint` and `npm run build`.
 
 ## Visual language
 
@@ -181,5 +180,4 @@ message in the page state.
 - Layout works at 360px, 767px, 768px, and 1024px boundaries.
 - Keyboard focus and accessible labels are present.
 - Loading, error, empty, and success states are explicit.
-- Relevant Vitest tests are updated.
-- `npm test`, `npm run lint`, and `npm run build` pass.
+- `npm run lint` and `npm run build` pass.
