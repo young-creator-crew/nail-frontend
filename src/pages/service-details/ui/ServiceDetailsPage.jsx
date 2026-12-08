@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { getServiceById } from "../../../entities/service/api/serviceApi"
-import { getServiceImage } from "../../../entities/service/model/mock-service-images"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { CalendarIcon } from "../../../shared/ui/icons/Icons"
@@ -37,6 +36,7 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
   }
 
   const options = service.options ?? []
+  const durations = [...new Set(options.map((option) => option.durationMinutes))]
   const lowestPrice = options.length ? Math.min(...options.map((option) => option.price)) : null
   const formattedPrice = lowestPrice === null ? "Consulte as opções" : new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -54,36 +54,42 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
         </ButtonBack>
 
         <article className={styles.service}>
-          <img
-            className={styles.image}
-            src={getServiceImage(service)}
-            alt={service.serviceName}
-          />
+          {service.photoUrl ? (
+            <img className={styles.image} src={service.photoUrl} alt={service.serviceName} />
+          ) : (
+            <div className={styles.image} aria-hidden="true" />
+          )}
 
           <div className={styles.details}>
             <p className={styles.category}>{service.active ? "Serviço disponível" : "Serviço inativo"}</p>
             <h1 className={styles.name}>{service.serviceName}</h1>
-            <p className={styles.price}>{formattedPrice}</p>
             <p className={styles.description}>{service.serviceDescription}</p>
-            <div>
-              {options.map((option) => (
-                <p key={option.idNailServiceOption}>
-                  {option.optionType} · {option.durationMinutes} min · {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(option.price)}
-                </p>
-              ))}
-            </div>
+            {durations.length > 0 && (
+              <ul className={styles.durations} aria-label="Durações do serviço">
+                {durations.map((duration) => (
+                  <li className={styles.durationBadge} key={duration}>{duration} min</li>
+                ))}
+              </ul>
+            )}
 
             <div className={styles.booking}>
+              <p className={styles.priceLabel}>Valor do serviço</p>
+              <p className={styles.price}>{formattedPrice}</p>
               <p className={styles.bookingDescription}>
                 {isAdmin
                   ? "Atualize os dados deste serviço no painel administrativo."
-                  : "Escolha uma data e veja os horários disponíveis para o seu atendimento."}
+                  : !service.active
+                    ? "Este serviço não está disponível para agendamento."
+                    : "Escolha uma data e veja os horários disponíveis para o seu atendimento."}
               </p>
               <ButtonAction
                 className={styles.bookingButton}
                 href={isAdmin
-                  ? `/admin/meus-servicos/editar?id=${service.id}`
-                  : undefined}
+                  ? `/admin/meus-servicos/editar?id=${encodeURIComponent(service.idNailService ?? service.id)}`
+                  : service.active
+                    ? `/agendamento?serviceId=${encodeURIComponent(service.idNailService ?? service.id)}`
+                    : undefined}
+                disabled={!isAdmin && !service.active}
                 icon={isAdmin ? "✎" : <CalendarIcon />}
               >
                 {isAdmin ? "Editar serviço" : "Agendar este serviço"}

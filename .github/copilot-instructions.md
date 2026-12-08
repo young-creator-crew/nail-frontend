@@ -8,19 +8,6 @@ Run commands from the repository root:
 npm run dev
 npm run build
 npm run lint
-npm test
-```
-
-Run one test file:
-
-```bash
-npx vitest run src/app/App.test.jsx
-```
-
-Run one test by name:
-
-```bash
-npx vitest run -t "keeps public and admin catalog routes separate"
 ```
 
 ## Architecture
@@ -81,11 +68,8 @@ Use JSX with CSS Modules for component styling. Reuse shared UI components
 from `src/shared/ui/` rather than duplicating buttons, inputs, or back links.
 Keep API loading, error, and empty states explicit in page components.
 
-Route and API behavior is covered by Vitest tests colocated with the relevant
-module. API tests mock the generic `api` object; route tests use
-`getRoute()` to verify both the selected page and persona role. Update these
-tests whenever routes, persona behavior, endpoint paths, or API contracts
-change.
+Verify route, persona, and API behavior when changing routes, endpoint paths,
+or API contracts. Automated tests are not currently maintained in this project.
 
 Oxlint uses the React and Oxc plugins configured in `.oxlintrc.json`; preserve
 the rules for hooks and component exports.

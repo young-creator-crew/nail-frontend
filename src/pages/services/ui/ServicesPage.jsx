@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { getAdminServices, getServices } from "../../../entities/service/api/serviceApi"
-import { getServiceImage } from "../../../entities/service/model/mock-service-images"
 import { ServiceCatalogFilter } from "../../../features/service-catalog-filter/ui/ServiceCatalogFilter"
+import { filterServices } from "../../../features/service-catalog-filter/model/filter-services"
 import { ServiceCard } from "../../../entities/service/ui/ServiceCard"
+import { Carousel } from "../../../shared/ui/carousel/Carousel"
 import styles from "./ServicesPage.module.css"
 
 export function ServicesPage({ isAdmin = false }) {
@@ -15,33 +16,23 @@ export function ServicesPage({ isAdmin = false }) {
   useEffect(() => {
     const load = isAdmin ? getAdminServices : getServices
     load()
-      .then((response) => setServices(Array.isArray(response) ? response : []))
+      .then((response) => {
+        if (!Array.isArray(response)) throw new Error("A API retornou uma lista de serviços inválida.")
+        setServices(response)
+      })
       .catch((error) => setErrorMessage(error instanceof Error ? error.message : "Não foi possível carregar os serviços."))
       .finally(() => setIsLoading(false))
   }, [isAdmin])
 
-  const filteredServices = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLocaleLowerCase("pt-BR")
-
-    return services.filter((service) => {
-      const name = service.serviceName ?? ""
-      const description = service.serviceDescription ?? ""
-      const matchesCategory =
-        selectedCategory === "Todos"
-      const matchesSearch =
-        !normalizedSearch ||
-        `${name} ${description}`
-          .toLocaleLowerCase("pt-BR")
-          .includes(normalizedSearch)
-
-      return matchesCategory && matchesSearch
-    })
-  }, [searchTerm, selectedCategory, services])
+  const filteredServices = useMemo(
+    () => filterServices(services, searchTerm),
+    [searchTerm, services],
+  )
 
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <header className={styles.intro}>
+        <header>
           <p className={styles.eyebrow}>Escolha seu próximo cuidado</p>
           <h1 className={styles.title}>Serviços e inspirações</h1>
           <p className={styles.description}>
@@ -49,29 +40,32 @@ export function ServicesPage({ isAdmin = false }) {
           </p>
         </header>
 
-        <ServiceCatalogFilter
-          categories={["Todos"]}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-        />
+        <div className={styles.toolbar}>
+          <ServiceCatalogFilter
+            categories={["Todos"]}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+          />
+        </div>
 
         {isLoading ? <p role="status">Carregando serviços...</p> : errorMessage ? (
           <p role="alert">{errorMessage}</p>
         ) : filteredServices.length > 0 ? (
-          <section className={styles.grid} aria-label="Catálogo de serviços">
+          <Carousel className={styles.services} label="Catálogo de serviços" key={searchTerm}>
             {filteredServices.map((service) => (
               <ServiceCard
                 description={service.serviceDescription}
                 href={`${isAdmin ? "/admin" : ""}/servicos/${service.idNailService}`}
-                image={getServiceImage(service)}
+                image={service.photoUrl}
                 imageAlt={service.serviceName}
                 key={service.idNailService}
                 name={service.serviceName}
+                options={service.options}
               />
             ))}
-          </section>
+          </Carousel>
         ) : (
           <p className={styles.emptyState} role="status">
             Nenhum serviço encontrado. Tente outra busca ou categoria.

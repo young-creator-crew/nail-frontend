@@ -1,4 +1,5 @@
 import { createService } from "../../../entities/service/api/serviceApi"
+import { redirectWithToast } from "../../../shared/ui/toast/toast"
 import { ServiceForm } from "./ServiceForm"
 
 export function AddService() {
@@ -7,13 +8,12 @@ export function AddService() {
       serviceName: service.name,
       serviceDescription: service.description,
       options: [{
-        optionType: "APLICACAO",
         price: service.price,
         durationMinutes: service.estimatedDurationMinutes,
       }],
       addons: [],
     }, service.image)
-    window.location.assign("/admin/meus-servicos")
+    redirectWithToast("/admin/meus-servicos", "Serviço cadastrado com sucesso.")
   }
 
   return <ServiceForm onSubmit={handleSubmit} />
