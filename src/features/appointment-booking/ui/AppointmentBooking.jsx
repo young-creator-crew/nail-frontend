@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { getServiceById } from "../../../entities/service/api/serviceApi"
 import { createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
+import { toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
 import styles from "./AppointmentBooking.module.css"
@@ -116,6 +117,7 @@ export function AppointmentBooking() {
     const currentUserId = resolveProfileUserId(getSessionUser())
     if (!currentUserId || currentUserId !== userId) {
       setErrorMessage("Entre na sua conta antes de confirmar o agendamento.")
+      toast.error("Entre na sua conta antes de confirmar o agendamento.")
       return
     }
     submitLock.current = true
@@ -125,9 +127,12 @@ export function AppointmentBooking() {
       await createAppointment({ userId: currentUserId, serviceId: service.idNailService, date: dateKey, time: selectedTime })
       if (resolveProfileUserId(getSessionUser()) !== currentUserId) throw new Error("A sessão mudou durante a reserva. Confira o agendamento na conta original.")
       setIsConfirmed(true)
+      toast.success("Agendamento confirmado com sucesso.")
       setAvailabilityVersion((current) => current + 1)
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível agendar.")
+      const message = error instanceof Error ? error.message : "Não foi possível agendar."
+      setErrorMessage(message)
+      toast.error(message)
       setSelectedTime("")
       setAvailabilityVersion((current) => current + 1)
     } finally {

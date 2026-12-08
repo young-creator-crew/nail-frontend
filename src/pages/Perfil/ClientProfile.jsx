@@ -4,6 +4,7 @@ import { AppointmentSection } from "../../features/profile/ui/AppointmentSection
 import { ProfileDialogs } from "../../features/profile/ui/ProfileDialogs"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
 import { deactivateProfile } from "../../shared/api/services/profileApi"
+import { redirectWithToast, toast } from "../../shared/ui/toast/toast"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { UserIcon } from "../../shared/ui/icons/Icons"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
@@ -96,6 +97,7 @@ export function ClientProfile({ isAdmin = false }) {
       setProfileState({ userId, reload, data: result, error: "" })
       setOverlay(null)
       setFeedback("Dados atualizados.")
+      toast.success("Dados do perfil atualizados.")
     } finally {
       setSaving(false)
     }
@@ -106,7 +108,7 @@ export function ClientProfile({ isAdmin = false }) {
     try {
       await deactivateProfile()
       clearSessionUser()
-      window.location.assign("/entrar")
+      redirectWithToast("/entrar", "Conta desativada com sucesso.")
     } finally {
       setSaving(false)
     }
@@ -114,7 +116,7 @@ export function ClientProfile({ isAdmin = false }) {
 
   const logout = () => {
     clearSessionUser()
-    window.location.assign("/entrar")
+    redirectWithToast("/entrar", "Você saiu da conta.")
   }
 
   return (

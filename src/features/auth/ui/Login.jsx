@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { loginUser } from "../../../shared/api/services/authApi"
 import { setSessionUser } from "../../../shared/auth/session"
+import { redirectWithToast, toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { AuthPageLayout } from "./AuthPageLayout"
@@ -32,11 +33,13 @@ export function Login() {
         password: formData.password,
       })
       setSessionUser(user)
-      window.location.assign(user.userType === "ADMIN" ? "/admin/dashboard" : "/perfil")
+      redirectWithToast(user.userType === "ADMIN" ? "/admin/dashboard" : "/perfil", "Login realizado com sucesso.")
     } catch (error) {
-      setFeedback(error instanceof Error
+      const message = error instanceof Error
         ? error.message
-        : "Não foi possível entrar na sua conta.")
+        : "Não foi possível entrar na sua conta."
+      setFeedback(message)
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }

@@ -75,57 +75,6 @@ npm run build
 npm run lint
 ```
 
-## API fictícia local
-
-Para experimentar o frontend sem depender do backend real, inicie a API fictícia
-em um terminal:
-
-```powershell
-npm run mock:api
-```
-
-Em outro terminal, inicie o frontend apontando para ela:
-
-```powershell
-$env:VITE_API_BASE_URL="http://127.0.0.1:3001"
-$env:VITE_USE_MOCK_API="true"
-npm run dev
-```
-
-Use `/cadastro` para criar uma conta fictícia e acessar o perfil, atualizar
-nome e telefone, desativar a conta e experimentar agendamentos. É possível
-consultar, criar, editar e desativar serviços, além de visualizar o dashboard.
-As agendas de clientes e administradores consultam próximos agendamentos e
-histórico usando o contrato provisório descrito abaixo.
-
-A API cria `mock-db.local.json` a partir de `mock-seed.json` quando o arquivo
-local não existe e preserva as alterações nesse arquivo. Use apenas dados
-fictícios. Os arquivos do servidor, da carga inicial e do banco são locais e
-estão ignorados pelo Git. As sessões de perfil são perdidas quando a API é
-reiniciada; nesse caso, entre novamente.
-
-Para executar uma instância separada sem interferir na porta 3001 ou em seu
-banco, use estes comandos no terminal da API:
-
-```powershell
-$env:MOCK_API_PORT="3002"
-$env:MOCK_API_DB="mock-test.local"
-npm run mock:api
-```
-
-Em outro terminal:
-
-```powershell
-$env:VITE_API_BASE_URL="http://127.0.0.1:3002"
-$env:VITE_USE_MOCK_API="true"
-npm run dev -- --host 127.0.0.1 --port 5185 --strictPort
-```
-
-Esta API não reproduz as garantias de autenticação ou autorização do backend.
-A identificação fictícia do perfil é habilitada somente no frontend em
-desenvolvimento e para um endereço HTTP local; ela não implementa Firebase e
-não deve ser usada em produção.
-
 ## Integração provisória de agendamentos
 
 O frontend permite consultar, criar, remarcar e cancelar agendamentos usando um

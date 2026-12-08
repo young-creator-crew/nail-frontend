@@ -188,4 +188,4 @@ outros elementos: limite os seletores ao container local.
 - Conferir temas claro e escuro, titulos longos e ausencia de overflow.
 - Verificar estados de carregamento, vazio e erro quando presentes.
 - Garantir que o CSS da feature nao modifica outras paginas ou o chrome global.
-- Executar build, lint e os testes existentes pertinentes.
+- Executar build e lint.
