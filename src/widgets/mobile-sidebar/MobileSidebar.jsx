@@ -67,6 +67,7 @@ export function MobileSidebar({
           {isAdmin ? (
             <>
               <a href="/admin/dashboard" onClick={onClose}>Dashboard</a>
+              <a href="/admin/financeiro" onClick={onClose}>Financeiro</a>
               <a href="/admin/servicos" onClick={onClose}>Catálogo</a>
               <a href="/admin/agenda" onClick={onClose}>Minha agenda</a>
               <a href="/admin/meus-servicos" onClick={onClose}>Meus serviços</a>

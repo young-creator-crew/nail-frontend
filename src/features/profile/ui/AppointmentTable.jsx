@@ -6,7 +6,7 @@ import { formatAppointmentDate, formatAppointmentPrice } from "../model/appointm
 import { AppointmentActionsPopover } from "./AppointmentActionsPopover"
 import styles from "./AppointmentTable.module.css"
 
-export function AppointmentTable({ appointments, history = false, isAdmin = false, agendaHref, onAction, activeAppointmentId, onCloseActions, returnFocusRef }) {
+export function AppointmentTable({ appointments, history = false, isAdmin = false, agendaHref, onAction, onComplete, activeAppointmentId, onCloseActions, returnFocusRef }) {
   const headingId = useId()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
@@ -70,6 +70,7 @@ export function AppointmentTable({ appointments, history = false, isAdmin = fals
                 <th scope="col">Valor</th>
                 <th scope="col">Status</th>
                 {!history && onAction && <th scope="col"><span className={styles.srOnly}>Ações</span></th>}
+                {history && onComplete && <th scope="col"><span className={styles.srOnly}>Ações</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -106,6 +107,20 @@ export function AppointmentTable({ appointments, history = false, isAdmin = fals
                           onClose={onCloseActions}
                           returnFocusRef={returnFocusRef}
                         />
+                      )}
+                    </td>
+                  )}
+                  {history && onComplete && (
+                    <td className={styles.actionCell}>
+                      {["SCHEDULED", "CONFIRMED"].includes(appointment.statusCode) && (
+                        <button
+                          className={styles.complete}
+                          type="button"
+                          onClick={(event) => onComplete("complete", appointment, event.currentTarget)}
+                          aria-label={`Concluir atendimento de ${appointment.service} em ${formatAppointmentDate(appointment.date)} às ${appointment.time}`}
+                        >
+                          Concluir
+                        </button>
                       )}
                     </td>
                   )}
