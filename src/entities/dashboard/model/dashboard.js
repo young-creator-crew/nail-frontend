@@ -1,8 +1,10 @@
+import { createUserError, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function normalizeDailyEntry(entry) {
   if (!entry || !entry.date) {
-    throw new Error("A API retornou um dia inválido para o dashboard.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
 
   return {
@@ -14,7 +16,7 @@ function normalizeDailyEntry(entry) {
 
 export function normalizeDashboardData(response) {
   if (!response || !Array.isArray(response.daily)) {
-    throw new Error("A API retornou dados inválidos para o dashboard.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
 
   const data = {
@@ -33,7 +35,7 @@ export function normalizeDashboardData(response) {
     || !Number.isFinite(data.averageTicket)
     || data.daily.some((entry) => !Number.isFinite(entry.created) || !Number.isFinite(entry.completed))
   ) {
-    throw new Error("A API retornou indicadores inválidos para o dashboard.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
 
   return data

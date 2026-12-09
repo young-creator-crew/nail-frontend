@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Chart, registerables } from "chart.js"
 import { getAdminDashboard } from "../../../entities/dashboard/api/dashboardApi"
+import { getSessionUser } from "../../../shared/auth/session"
+import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
+import { resolveProfileUserId } from "../../profile/model/client-profile"
 import styles from "./AdminDashboard.module.css"
 
 Chart.register(...registerables)
 
 function formatDateToApi(date) {
-  return date.toISOString().slice(0, 10)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
 }
 
 function parseApiDate(value) {
@@ -45,7 +51,7 @@ function normalizeDashboardResponse(response, period) {
       ? response.daily
       : null
 
-  if (!rawDaily) throw new Error("A API não retornou os dados diários do dashboard.")
+  if (!rawDaily) throw createUserError(USER_ERROR_MESSAGES.loadFailed)
 
   const daily = rawDaily
     .map((entry) => {
@@ -55,12 +61,12 @@ function normalizeDashboardResponse(response, period) {
           : null
       )
       if (!entry?.date || created == null || entry.completed == null || entry.cancelled == null) {
-        throw new Error("A API retornou dados diários incompletos para o dashboard.")
+        throw createUserError(USER_ERROR_MESSAGES.loadFailed)
       }
 
       const values = [created, entry.completed, entry.cancelled].map(Number)
       if (values.some((value) => !Number.isFinite(value)) || Number.isNaN(parseApiDate(entry.date).getTime())) {
-        throw new Error("A API retornou dados diários inválidos para o dashboard.")
+        throw createUserError(USER_ERROR_MESSAGES.loadFailed)
       }
 
       return {
@@ -77,7 +83,7 @@ function normalizeDashboardResponse(response, period) {
   const cancellationRate = response?.kpis?.cancellationRate == null ? null : Number(response.kpis.cancellationRate)
 
   if (!Number.isFinite(completedRevenue) || !Number.isFinite(cancellationRate)) {
-    throw new Error("A API retornou indicadores incompletos para o dashboard.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
 
   const busiestDay = sortedDaily.reduce((current, day) => (
@@ -98,32 +104,60 @@ function normalizeDashboardResponse(response, period) {
 }
 
 export function AdminDashboard() {
+  const [session, setSession] = useState(getSessionUser)
+  const userId = resolveProfileUserId(session)
+  const isAdmin = Boolean(userId && session?.userType === "ADMIN")
   const [period, setPeriod] = useState(getInitialPeriod)
-  const [dashboard, setDashboard] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState("")
+  const [dashboardState, setDashboardState] = useState({ key: "", data: null, error: "" })
   const [showCreated, setShowCreated] = useState(true)
   const [showCompleted, setShowCompleted] = useState(true)
   const [showTable, setShowTable] = useState(false)
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
+  const requestKey = `${userId ?? ""}:${period.startDate}:${period.endDate}`
+  const current = dashboardState.key === requestKey
+  const isLoading = Boolean(isAdmin && !current)
+  const dashboard = current ? dashboardState.data : null
+  const errorMessage = current ? dashboardState.error : ""
 
   useEffect(() => {
-    setIsLoading(true)
-    setErrorMessage("")
+    const restoreSession = () => setSession(getSessionUser())
+    window.addEventListener("nail-session-change", restoreSession)
+    window.addEventListener("storage", restoreSession)
+    return () => {
+      window.removeEventListener("nail-session-change", restoreSession)
+      window.removeEventListener("storage", restoreSession)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isAdmin) return undefined
+    const controller = new AbortController()
 
     getAdminDashboard({
+      signal: controller.signal,
       params: {
         startDate: period.startDate,
         endDate: period.endDate,
       },
     })
       .then((response) => {
-        setDashboard(normalizeDashboardResponse(response, period))
+        if (!controller.signal.aborted) {
+          setDashboardState({ key: requestKey, data: normalizeDashboardResponse(response, period), error: "" })
+        }
       })
-      .catch((error) => setErrorMessage(error instanceof Error ? error.message : "Não foi possível carregar o dashboard."))
-      .finally(() => setIsLoading(false))
-  }, [period])
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setDashboardState({
+            key: requestKey,
+            data: null,
+            error: getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed),
+          })
+        }
+      })
+
+    return () => controller.abort()
+  }, [isAdmin, period, requestKey])
 
   const visibleDays = 15
 
@@ -274,9 +308,18 @@ export function AdminDashboard() {
             </section>
           )}
         </header>
-        {isLoading && <p className={styles.status} role="status">Carregando dashboard...</p>}
-        {!isLoading && errorMessage && <p className={styles.statusError} role="alert">{errorMessage}</p>}
-        {!isLoading && !errorMessage && dashboard && (
+        {!isAdmin && (
+          <section className={styles.support} aria-label="Acesso ao dashboard">
+            <div className={styles.supportText}>
+              <h2>Dashboard exclusivo para administradores</h2>
+              <p role="alert">Entre com uma conta administrativa para acompanhar os indicadores do estúdio.</p>
+            </div>
+            <ButtonAction href="/entrar" className={styles.agendaButton}>Entrar na minha conta</ButtonAction>
+          </section>
+        )}
+        {isAdmin && isLoading && <p className={styles.status} role="status">Carregando dashboard...</p>}
+        {isAdmin && !isLoading && errorMessage && <p className={styles.statusError} role="alert">{errorMessage}</p>}
+        {isAdmin && !isLoading && !errorMessage && dashboard && (
           <>
             <section className={styles.analyticsGrid} aria-label="Painel analítico">
               <section className={styles.kpis} aria-label="Indicadores do dashboard">

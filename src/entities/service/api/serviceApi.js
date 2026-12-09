@@ -1,5 +1,6 @@
 import { api } from "../../../shared/api/apiClient"
 import { API_ENDPOINTS } from "../../../shared/api/endpoints"
+import { createUserError, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 
 function buildMultipartConfig(config = {}) {
   const headers = { ...config.headers }
@@ -22,7 +23,7 @@ export function getAdminServices(config = {}) {
 
 export function getServiceById(serviceId, config = {}) {
   if (!serviceId) {
-    return Promise.reject(new Error("O identificador do serviço é obrigatório."))
+    return Promise.reject(createUserError(USER_ERROR_MESSAGES.notFound))
   }
 
   return api.get(API_ENDPOINTS.serviceById(serviceId), config)
@@ -37,7 +38,7 @@ export function createService(service, photo, config = {}) {
 
 export function updateService(serviceId, service, photo, config = {}) {
   if (!serviceId) {
-    return Promise.reject(new Error("O identificador do serviço é obrigatório."))
+    return Promise.reject(createUserError(USER_ERROR_MESSAGES.notFound))
   }
 
   const formData = new FormData()
@@ -48,7 +49,7 @@ export function updateService(serviceId, service, photo, config = {}) {
 
 export function deactivateService(serviceId, config = {}) {
   if (!serviceId) {
-    return Promise.reject(new Error("O identificador do serviço é obrigatório."))
+    return Promise.reject(createUserError(USER_ERROR_MESSAGES.notFound))
   }
 
   const headers = { ...config.headers }

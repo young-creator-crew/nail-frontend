@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { getServiceById } from "../../../entities/service/api/serviceApi"
 import { createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
+import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
@@ -69,11 +70,11 @@ export function AppointmentBooking() {
     getServiceById(serviceId, { signal: controller.signal }).then((result) => {
       if (!result?.active || !result?.idNailService || typeof result.serviceName !== "string"
         || !Array.isArray(result.options) || !Number.isFinite(result.options[0]?.price)) {
-        throw new Error("Este serviço não está disponível para agendamento.")
+        throw createUserError("Este serviço não está disponível para agendamento no momento.")
       }
       if (!controller.signal.aborted) setServiceState({ id: serviceId, data: result, error: "" })
     }).catch((error) => {
-      if (!controller.signal.aborted) setServiceState({ id: serviceId, data: null, error: error instanceof Error ? error.message : "Não foi possível carregar o serviço." })
+      if (!controller.signal.aborted) setServiceState({ id: serviceId, data: null, error: getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed) })
     })
     return () => controller.abort()
   }, [serviceId])
@@ -84,7 +85,7 @@ export function AppointmentBooking() {
     getAvailableTimes(service.idNailService, dateKey, controller.signal).then((result) => {
       if (!controller.signal.aborted) setAvailability({ date: dateKey, version: availabilityVersion, times: result, error: "" })
     }).catch((error) => {
-      if (!controller.signal.aborted) setAvailability({ date: dateKey, version: availabilityVersion, times: null, error: error instanceof Error ? error.message : "Não foi possível carregar os horários." })
+      if (!controller.signal.aborted) setAvailability({ date: dateKey, version: availabilityVersion, times: null, error: getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed) })
     })
     return () => controller.abort()
   }, [service, dateKey, availabilityVersion])
@@ -116,8 +117,8 @@ export function AppointmentBooking() {
     if (submitLock.current || !service || !dateKey || !selectedTime) return
     const currentUserId = resolveProfileUserId(getSessionUser())
     if (!currentUserId || currentUserId !== userId) {
-      setErrorMessage("Entre na sua conta antes de confirmar o agendamento.")
-      toast.error("Entre na sua conta antes de confirmar o agendamento.")
+      setErrorMessage(USER_ERROR_MESSAGES.loginRequired)
+      toast.error(USER_ERROR_MESSAGES.loginRequired)
       return
     }
     submitLock.current = true
@@ -125,12 +126,12 @@ export function AppointmentBooking() {
     setErrorMessage("")
     try {
       await createAppointment({ userId: currentUserId, serviceId: service.idNailService, date: dateKey, time: selectedTime })
-      if (resolveProfileUserId(getSessionUser()) !== currentUserId) throw new Error("A sessão mudou durante a reserva. Confira o agendamento na conta original.")
+      if (resolveProfileUserId(getSessionUser()) !== currentUserId) throw createUserError(USER_ERROR_MESSAGES.sessionChanged)
       setIsConfirmed(true)
       toast.success("Agendamento confirmado com sucesso.")
       setAvailabilityVersion((current) => current + 1)
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Não foi possível agendar."
+      const message = getUserErrorMessage(error, USER_ERROR_MESSAGES.generic)
       setErrorMessage(message)
       toast.error(message)
       setSelectedTime("")

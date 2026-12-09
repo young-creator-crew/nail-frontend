@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { loadClientProfile, resolveProfileUserId, saveClientProfile } from "../../features/profile/model/client-profile"
+import { formatPhoneMask } from "../../features/profile/model/phone-number"
 import { AppointmentSection } from "../../features/profile/ui/AppointmentSection"
 import { ProfileDialogs } from "../../features/profile/ui/ProfileDialogs"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
+import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../shared/errors/userMessages"
 import { deactivateProfile } from "../../shared/api/services/profileApi"
 import { redirectWithToast, toast } from "../../shared/ui/toast/toast"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
@@ -73,7 +75,7 @@ export function ClientProfile({ isAdmin = false }) {
             userId,
             reload,
             data: null,
-            error: error instanceof Error ? error.message : "Não foi possível carregar o perfil.",
+            error: getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed),
           })
         }
       })
@@ -170,7 +172,7 @@ export function ClientProfile({ isAdmin = false }) {
                   <div className={styles.contacts}>
                     <h2 id="client-account-name">{profile.name || "Nome não informado"}</h2>
                     <dl>
-                      <div><dt>Telefone:</dt><dd>{profile.phone || "Não informado"}</dd></div>
+                      <div><dt>Telefone:</dt><dd>{formatPhoneMask(profile.phone) || "Não informado"}</dd></div>
                       <div><dt>E-mail:</dt><dd>{profile.email || "Não informado"}</dd></div>
                     </dl>
                   </div>
@@ -195,7 +197,7 @@ export function ClientProfile({ isAdmin = false }) {
           </>
         )}
       </main>
-      <MarketingFooter brandHref={isAdmin ? "/admin" : "/"} navigationGroups={isAdmin ? adminFooterNavigation : footerNavigation} notice="Seu momento, do seu jeito." />
+      <MarketingFooter brandHref={isAdmin ? "/admin" : "/"} navigationGroups={isAdmin ? adminFooterNavigation : footerNavigation} notice="Seu momento, do seu jeito." compact />
       {overlay && (
         <ProfileDialogs
           mode={overlay.type}

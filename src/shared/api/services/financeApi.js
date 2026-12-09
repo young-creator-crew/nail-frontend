@@ -1,5 +1,6 @@
 import { api } from "../apiClient"
 import { API_ENDPOINTS } from "../endpoints"
+import { createUserError, USER_ERROR_MESSAGES } from "../../errors/userMessages"
 
 export async function getFinance(userId, month, year, signal) {
   const config = { params: { month, year }, headers: { "X-User-Id": userId }, signal }
@@ -11,7 +12,7 @@ export async function getFinance(userId, month, year, signal) {
   if (!summary || summary.month !== month || summary.year !== year
     || !Number.isFinite(summary.totalRevenue) || summary.totalRevenue < 0
     || !Number.isSafeInteger(summary.completedAppointments) || summary.completedAppointments < 0) {
-    throw new Error("A API retornou indicadores financeiros inválidos.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
   if (!Array.isArray(revenues) || revenues.some((revenue) => {
     if (!revenue || !Number.isSafeInteger(revenue.id) || revenue.id <= 0
@@ -24,7 +25,7 @@ export async function getFinance(userId, month, year, signal) {
     return Number(date[1]) !== year || Number(date[2]) !== month
       || Number.isNaN(parsed.getTime()) || parsed.getDate() !== Number(date[3])
   })) {
-    throw new Error("A API retornou receitas inválidas para o período.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
   return { summary, revenues }
 }

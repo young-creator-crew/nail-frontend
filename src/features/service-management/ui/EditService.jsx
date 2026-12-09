@@ -4,26 +4,39 @@ import {
   getServiceById,
   updateService,
 } from "../../../entities/service/api/serviceApi"
-import { ServiceForm } from "./ServiceForm"
+import { getSessionUser } from "../../../shared/auth/session"
+import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
+import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { redirectWithToast } from "../../../shared/ui/toast/toast"
-
-function getErrorMessage(error) {
-  return error?.response?.data?.message
-    || (error instanceof Error ? error.message : "Não foi possível carregar o serviço.")
-}
+import { resolveProfileUserId } from "../../profile/model/client-profile"
+import { ServiceForm } from "./ServiceForm"
+import styles from "./ServiceForm.module.css"
 
 export function EditService() {
   const serviceId = new URLSearchParams(window.location.search).get("id")
+  const [session, setSession] = useState(getSessionUser)
+  const userId = resolveProfileUserId(session)
+  const isAdmin = Boolean(userId && session?.userType === "ADMIN")
   const [service, setService] = useState(null)
-  const [isLoading, setIsLoading] = useState(Boolean(serviceId))
+  const [isLoading, setIsLoading] = useState(Boolean(serviceId && isAdmin))
   const [loadError, setLoadError] = useState(
-    serviceId ? "" : "O identificador do serviço não foi informado.",
+    serviceId ? "" : USER_ERROR_MESSAGES.notFound,
   )
+
+  useEffect(() => {
+    const restoreSession = () => setSession(getSessionUser())
+    window.addEventListener("nail-session-change", restoreSession)
+    window.addEventListener("storage", restoreSession)
+    return () => {
+      window.removeEventListener("nail-session-change", restoreSession)
+      window.removeEventListener("storage", restoreSession)
+    }
+  }, [])
 
   useEffect(() => {
     let isMounted = true
 
-    if (!serviceId) {
+    if (!serviceId || !isAdmin) {
       return undefined
     }
 
@@ -35,7 +48,7 @@ export function EditService() {
       })
       .catch((error) => {
         if (isMounted) {
-          setLoadError(getErrorMessage(error))
+          setLoadError(getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed))
         }
       })
       .finally(() => {
@@ -47,7 +60,26 @@ export function EditService() {
     return () => {
       isMounted = false
     }
-  }, [serviceId])
+  }, [serviceId, isAdmin])
+
+  if (!isAdmin) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.content}>
+          <header className={styles.header}>
+            <p className={styles.eyebrow}>ESPAÇO DA PROFISSIONAL</p>
+            <h1 className={styles.title}>Editar serviço</h1>
+            <p className={styles.description} role="alert">
+              Entre com uma conta administrativa para editar os serviços do portfólio.
+            </p>
+          </header>
+          <div>
+            <ButtonAction href="/entrar">Entrar na minha conta</ButtonAction>
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   const handleSubmit = async (updatedService) => {
     const currentOption = service?.options?.[0]

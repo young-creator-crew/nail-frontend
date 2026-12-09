@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react"
 import { resolveProfileUserId } from "../../features/profile/model/client-profile"
 import { getFinance } from "../../shared/api/services/financeApi"
 import { getSessionUser } from "../../shared/auth/session"
+import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../shared/errors/userMessages"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { CalendarIcon, WalletIcon } from "../../shared/ui/icons/Icons"
 import { Pagination } from "../../shared/ui/pagination/Pagination"
@@ -50,7 +51,7 @@ function FinanceReport({ userId }) {
           setResult({
             key: requestKey,
             data: null,
-            error: error instanceof Error ? error.message : "Não foi possível carregar o financeiro.",
+            error: getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed),
           })
         }
       })
