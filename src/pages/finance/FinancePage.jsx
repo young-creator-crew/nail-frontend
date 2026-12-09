@@ -6,6 +6,7 @@ import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../shared/errors/us
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { CalendarIcon, WalletIcon } from "../../shared/ui/icons/Icons"
 import { Pagination } from "../../shared/ui/pagination/Pagination"
+import { FinanceSkeleton } from "../../shared/ui/skeleton/Skeleton"
 import { Input } from "../../shared/ui/text-input/Input"
 import styles from "./FinancePage.module.css"
 
@@ -100,7 +101,7 @@ function FinanceReport({ userId }) {
       {!validPeriod ? (
         <p className={styles.error} role="alert">Selecione um mês e ano válidos.</p>
       ) : !current ? (
-        <p className={styles.state} role="status">Carregando receitas...</p>
+        <FinanceSkeleton />
       ) : result.error ? (
         <section className={styles.state}>
           <p className={styles.error} role="alert">{result.error}</p>

@@ -40,6 +40,7 @@ export function MarketingHeader({
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
     window.localStorage.setItem("theme", theme)
   }, [theme])
 

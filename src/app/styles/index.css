@@ -62,6 +62,17 @@ body,
   min-height: 100%;
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+#root > main {
+  flex: 1 0 auto;
+  min-height: calc(100dvh - 80px);
+}
+
 html {
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;

@@ -3,6 +3,7 @@ import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Carousel } from "../../../shared/ui/carousel/Carousel"
+import { ServiceCardsSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import { ServiceCard } from "../../../entities/service/ui/ServiceCard"
 import { getAdminServices } from "../../../entities/service/api/serviceApi"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
@@ -97,9 +98,7 @@ export function MyServices() {
               </ButtonAction>
             </div>
 
-            {isLoading && (
-              <p className={styles.message} role="status">Carregando serviços...</p>
-            )}
+            {isLoading && <ServiceCardsSkeleton />}
 
             {!isLoading && errorMessage && (
               <p className={styles.error} role="alert">{errorMessage}</p>

@@ -41,6 +41,7 @@
 }
 
 .backLink {
+  justify-self: start;
   font-size: 14px;
 }
 
@@ -56,6 +57,7 @@
 }
 
 .imagePicker {
+  position: relative;
   display: flex;
   width: 100%;
   aspect-ratio: 1.42;
@@ -67,6 +69,25 @@
   background: var(--color-surface);
   color: var(--color-action-primary);
   cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, outline-color 160ms ease;
+}
+
+.imagePickerDragging {
+  border: 2px dashed var(--color-action-primary);
+  background: color-mix(in srgb, var(--color-action-primary) 10%, var(--color-surface));
+}
+
+.dropOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-background-primary) 78%, transparent);
+  color: var(--color-action-primary);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .imagePicker:focus-within,

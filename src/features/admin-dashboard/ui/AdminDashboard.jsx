@@ -4,6 +4,7 @@ import { getAdminDashboard } from "../../../entities/dashboard/api/dashboardApi"
 import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
+import { DashboardSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
 import styles from "./AdminDashboard.module.css"
 
@@ -86,9 +87,45 @@ function normalizeDashboardResponse(response, period) {
     throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
 
-  const busiestDay = sortedDaily.reduce((current, day) => (
-    !current || day.created > current.created ? day : current
-  ), null)
+  const weekdayStats = sortedDaily.reduce((acc, day) => {
+    if (day.completed <= 0) return acc
+    const weekdayIndex = parseApiDate(day.date).getDay()
+    const existing = acc.get(weekdayIndex)
+
+    if (existing) {
+      existing.completed += day.completed
+      existing.occurrences += 1
+      existing.lastDate = day.date
+    } else {
+      acc.set(weekdayIndex, {
+        weekday: formatWeekDay(day.date),
+        completed: day.completed,
+        occurrences: 1,
+        lastDate: day.date,
+      })
+    }
+
+    return acc
+  }, new Map())
+
+  const totalCompleted = sortedDaily.reduce((total, item) => total + item.completed, 0)
+  const busiestDayRaw = [...weekdayStats.values()].reduce((current, candidate) => {
+    if (!current) return candidate
+    if (candidate.completed !== current.completed) {
+      return candidate.completed > current.completed ? candidate : current
+    }
+    if (candidate.occurrences !== current.occurrences) {
+      return candidate.occurrences > current.occurrences ? candidate : current
+    }
+    return candidate.lastDate > current.lastDate ? candidate : current
+  }, null)
+
+  const busiestDay = busiestDayRaw
+    ? {
+        ...busiestDayRaw,
+        sharePercent: totalCompleted > 0 ? Math.round((busiestDayRaw.completed / totalCompleted) * 100) : 0,
+      }
+    : null
 
   return {
     adminName: response?.adminName || "",
@@ -252,10 +289,10 @@ export function AdminDashboard() {
             },
             y: {
               beginAtZero: true,
-              suggestedMax: 20,
-              ticks: { precision: 0, stepSize: 5 },
+              suggestedMax: 6,
+              ticks: { precision: 0, stepSize: 1 },
               grid: { drawBorder: false },
-          },
+            },
         },
       },
     })
@@ -317,7 +354,7 @@ export function AdminDashboard() {
             <ButtonAction href="/entrar" className={styles.agendaButton}>Entrar na minha conta</ButtonAction>
           </section>
         )}
-        {isAdmin && isLoading && <p className={styles.status} role="status">Carregando dashboard...</p>}
+        {isAdmin && isLoading && <DashboardSkeleton />}
         {isAdmin && !isLoading && errorMessage && <p className={styles.statusError} role="alert">{errorMessage}</p>}
         {isAdmin && !isLoading && !errorMessage && dashboard && (
           <>
@@ -337,8 +374,12 @@ export function AdminDashboard() {
 
                 <article className={`${styles.card} ${styles.busiestCard}`}>
                   <span className={styles.cardLabel}>Dia de maior movimento</span>
-                  <strong>{dashboard.busiestDay ? formatWeekDay(dashboard.busiestDay.date) : "—"}</strong>
-                  <small>{dashboard.busiestDay ? `${formatShortDate(dashboard.busiestDay.date)} · ${dashboard.busiestDay.created} agendamentos criados` : "Sem dados suficientes"}</small>
+                  <strong>{dashboard.busiestDay ? dashboard.busiestDay.weekday : "—"}</strong>
+                  <small>
+                    {dashboard.busiestDay
+                      ? `${dashboard.busiestDay.sharePercent}% dos atendimentos concluídos no período`
+                      : "Sem dados suficientes"}
+                  </small>
                 </article>
               </section>
 

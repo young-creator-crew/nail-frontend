@@ -3,21 +3,50 @@ import { createPortal } from "react-dom"
 import { getToasts, restorePendingToast, subscribeToToasts, toast } from "./toast"
 import styles from "./ToastViewport.module.css"
 
+const TOAST_DURATION_MS = 2000
+const TOAST_EXIT_MS = 380
+
 function Toast({ notification }) {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [phase, setPhase] = useState("entering")
   const paused = hovered || focused
   const { id, type, message } = notification
 
   useEffect(() => {
-    if (paused || type === "error") return
-    const timer = window.setTimeout(() => toast.dismiss(id), 6000)
+    let innerFrame = 0
+    const outerFrame = window.requestAnimationFrame(() => {
+      innerFrame = window.requestAnimationFrame(() => {
+        setPhase((current) => (current === "entering" ? "visible" : current))
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(outerFrame)
+      window.cancelAnimationFrame(innerFrame)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (paused || phase !== "visible") return
+    const timer = window.setTimeout(() => setPhase("exiting"), TOAST_DURATION_MS)
     return () => window.clearTimeout(timer)
-  }, [id, type, paused])
+  }, [paused, phase])
+
+  useEffect(() => {
+    if (phase !== "exiting") return
+    const timer = window.setTimeout(() => toast.dismiss(id), TOAST_EXIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [id, phase])
+
+  const phaseClass = phase === "visible"
+    ? styles.visible
+    : phase === "exiting"
+      ? styles.exiting
+      : styles.entering
 
   return (
     <div
-      className={`${styles.toast} ${type === "error" ? styles.error : ""}`}
+      className={`${styles.toast} ${type === "error" ? styles.error : ""} ${phaseClass}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -30,7 +59,7 @@ function Toast({ notification }) {
         <strong>{type === "error" ? "Não foi possível concluir" : "Tudo certo!"}</strong>
         <p>{message}</p>
       </div>
-      <button type="button" className={styles.close} aria-label={`Fechar notificação: ${message}`} onClick={() => toast.dismiss(id)}>
+      <button type="button" className={styles.close} aria-label={`Fechar notificação: ${message}`} onClick={() => setPhase("exiting")}>
         <span aria-hidden="true">×</span>
       </button>
     </div>

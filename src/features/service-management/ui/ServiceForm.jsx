@@ -1,8 +1,10 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { Input } from "../../../shared/ui/text-input/Input"
+import { formatCurrencyFromNumber, formatCurrencyMask, parseCurrencyMask } from "../../../shared/lib/currency"
 import { Modal } from "../../../shared/ui/modal/Modal"
+import { ServiceDetailSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import {
   applyFieldValidationMessage,
   getUserErrorMessage,
@@ -15,6 +17,8 @@ const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"]
 const maxImageSize = 5 * 1024 * 1024
 
 export function ServiceForm({
+  backHref = "/admin/meus-servicos",
+  backLabel = "Meus serviços",
   initialService,
   isEditing = false,
   isLoading = false,
@@ -25,11 +29,13 @@ export function ServiceForm({
   const [form, setForm] = useState(() => ({
     name: initialService?.serviceName ?? "",
     description: initialService?.serviceDescription ?? "",
-    price: initialService?.options?.[0]?.price ?? "",
+    price: formatCurrencyFromNumber(initialService?.options?.[0]?.price),
     estimatedDurationMinutes: initialService?.options?.[0]?.durationMinutes ?? "",
   }))
   const [selectedImage, setSelectedImage] = useState(null)
   const [imagePreview, setImagePreview] = useState(initialService?.photoUrl ?? "")
+  const [isDragging, setIsDragging] = useState(false)
+  const dragDepthRef = useRef(0)
   const [feedback, setFeedback] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -42,14 +48,14 @@ export function ServiceForm({
 
   const updateField = (event) => {
     const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
+    setForm((current) => ({
+      ...current,
+      [name]: name === "price" ? formatCurrencyMask(value, current.price) : value,
+    }))
     setFeedback("")
   }
 
-  const selectImage = (event) => {
-    const image = event.target.files?.[0] ?? null
-    event.target.value = ""
-
+  const handleImageFile = (image) => {
     if (!image) {
       return
     }
@@ -78,13 +84,49 @@ export function ServiceForm({
     reader.readAsDataURL(image)
   }
 
+  const selectImage = (event) => {
+    const image = event.target.files?.[0] ?? null
+    event.target.value = ""
+    handleImageFile(image)
+  }
+
+  const handleDragEnter = (event) => {
+    event.preventDefault()
+    if (isSubmitting || isDeleting) return
+    dragDepthRef.current += 1
+    setIsDragging(true)
+  }
+
+  const handleDragOver = (event) => {
+    event.preventDefault()
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = isSubmitting || isDeleting ? "none" : "copy"
+    }
+  }
+
+  const handleDragLeave = (event) => {
+    event.preventDefault()
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1)
+    if (dragDepthRef.current === 0) {
+      setIsDragging(false)
+    }
+  }
+
+  const handleDrop = (event) => {
+    event.preventDefault()
+    dragDepthRef.current = 0
+    setIsDragging(false)
+    if (isSubmitting || isDeleting) return
+    const image = event.dataTransfer?.files?.[0] ?? null
+    handleImageFile(image)
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     const name = form.name.trim()
     const description = form.description.trim()
-    const rawPrice = String(form.price).trim()
     const rawDuration = String(form.estimatedDurationMinutes).trim()
-    const price = Number(rawPrice)
+    const price = parseCurrencyMask(form.price)
     const estimatedDurationMinutes = Number(rawDuration)
 
     if (!name) {
@@ -95,7 +137,7 @@ export function ServiceForm({
       reportError("Informe a descrição do serviço para continuar.")
       return
     }
-    if (!rawPrice || !/^\d{1,8}(\.\d{1,2})?$/.test(rawPrice) || !Number.isFinite(price) || price < 0 || price > 99999999.99) {
+    if (price === null || !Number.isFinite(price) || price < 0 || price > 99999999.99) {
       reportError(USER_ERROR_MESSAGES.invalidPrice)
       return
     }
@@ -138,7 +180,7 @@ export function ServiceForm({
     return (
       <main className={styles.page}>
         <div className={styles.content}>
-          <p className={styles.message} role="status">Carregando serviço...</p>
+          <ServiceDetailSkeleton />
         </div>
       </main>
     )
@@ -148,7 +190,7 @@ export function ServiceForm({
     return (
       <main className={styles.page}>
         <div className={styles.content}>
-          <ButtonBack className={styles.backLink} href="/admin/meus-servicos">Meus serviços</ButtonBack>
+          <ButtonBack className={styles.backLink} href={backHref}>{backLabel}</ButtonBack>
           <p className={styles.error} role="alert">{loadError}</p>
         </div>
       </main>
@@ -158,12 +200,12 @@ export function ServiceForm({
   return (
     <main className={styles.page}>
       <div className={styles.content}>
+        <ButtonBack className={styles.backLink} href={backHref}>{backLabel}</ButtonBack>
         <header className={styles.header}>
           <p className={styles.eyebrow}>Seu portfólio, do seu jeito</p>
           <h1 className={styles.title}>{isEditing ? "Editar serviço" : "Novo serviço"}</h1>
           <p className={styles.description}>{isEditing ? "Atualize as informações do seu serviço." : "Apresente um novo cuidado com a sua assinatura."}</p>
         </header>
-        <ButtonBack href="/admin/meus-servicos">Meus serviços</ButtonBack>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.imageField}>
@@ -175,16 +217,32 @@ export function ServiceForm({
               onChange={selectImage}
               type="file"
             />
-            <label className={styles.imagePicker} htmlFor="service-image">
+            <label
+              className={`${styles.imagePicker} ${isDragging ? styles.imagePickerDragging : ""}`}
+              htmlFor="service-image"
+              onDragEnter={handleDragEnter}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
               {imagePreview ? (
-                <img src={imagePreview} alt="Prévia da foto do serviço" />
+                <>
+                  <img src={imagePreview} alt="Prévia da foto do serviço" />
+                  {isDragging && (
+                    <span className={styles.dropOverlay}>
+                      Solte a imagem para substituir
+                    </span>
+                  )}
+                </>
               ) : (
                 <span className={styles.imagePrompt}>
                   <span className={styles.plus} aria-hidden="true">+</span>
-                  Adicionar foto do serviço
-                  <span className={styles.imageHelp}>Escolha uma imagem que valorize o seu trabalho.</span>
+                  {isDragging ? "Solte a imagem aqui" : "Adicionar foto do serviço"}
+                  <span className={styles.imageHelp}>
+                    Arraste e solte uma imagem aqui ou clique para escolher.
+                  </span>
                 </span>
-                )}
+              )}
             </label>
             {imagePreview && (
               <label className={styles.changeImage} htmlFor="service-image">
@@ -228,15 +286,15 @@ export function ServiceForm({
             </div>
 
             <Input
-              label="Preço (R$)"
+              inputMode="numeric"
+              label="Preço"
               labelClassName={styles.label}
-              max="99999999.99"
-              min="0"
+              maxLength={20}
               name="price"
               onChange={updateField}
+              placeholder="R$ 0,00"
               required
-              step="0.01"
-              type="number"
+              type="text"
               validationMessage={USER_ERROR_MESSAGES.invalidPrice}
               value={form.price}
             />
@@ -277,7 +335,7 @@ export function ServiceForm({
                 Desativar serviço
               </button>
             )}
-            <ButtonAction className={styles.cancelButton} disabled={isSubmitting || isDeleting} onClick={() => window.location.assign("/admin/meus-servicos")}>Cancelar</ButtonAction>
+            <ButtonAction className={styles.cancelButton} disabled={isSubmitting || isDeleting} onClick={() => window.location.assign(backHref)}>Cancelar</ButtonAction>
             <ButtonAction
               className={styles.submitButton}
               disabled={isSubmitting || isDeleting}

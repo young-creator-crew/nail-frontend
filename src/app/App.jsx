@@ -82,6 +82,7 @@ function App() {
           brandHref={isAdmin ? "/admin" : "/"}
           navigationGroups={footerNavigation}
           notice="Seu momento, do seu jeito."
+          compact={Boolean(sessionUser || isAdmin)}
         />
       )}
     </>

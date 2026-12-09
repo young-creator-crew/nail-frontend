@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
+import { formatCurrencyFromNumber, formatCurrencyMask, parseCurrencyMask } from "../../../shared/lib/currency"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Modal } from "../../../shared/ui/modal/Modal"
 import { Input } from "../../../shared/ui/text-input/Input"
@@ -53,9 +54,7 @@ export function ProfileDialogs({
     phone: formatPhoneMask(profile?.phone ?? ""),
     date: appointment?.date ?? "",
     time: appointment?.time ?? "",
-    finalValue: appointment?.price != null && Number.isFinite(appointment.price)
-      ? Number(appointment.price).toFixed(2)
-      : "",
+    finalValue: formatCurrencyFromNumber(appointment?.price),
   }))
   const [availability, setAvailability] = useState({ key: "", times: null, error: "" })
   const [availabilityVersion, setAvailabilityVersion] = useState(0)
@@ -109,10 +108,11 @@ export function ProfileDialogs({
         await onReschedule({ date: draft.date, time: effectiveRescheduleTime })
       }
       else if (mode === "complete" && onComplete) {
-        if (!/^\d{1,8}(\.\d{1,2})?$/.test(draft.finalValue)) {
+        const parsedFinalValue = parseCurrencyMask(draft.finalValue)
+        if (parsedFinalValue === null || !Number.isFinite(parsedFinalValue) || parsedFinalValue < 0 || parsedFinalValue > 99999999.99) {
           throw createUserError(USER_ERROR_MESSAGES.invalidPrice)
         }
-        await onComplete(Number(draft.finalValue))
+        await onComplete(parsedFinalValue)
       }
       else if (mode === "confirm" && onAdminStatus) await onAdminStatus("CONFIRMED")
       else if (mode === "no_show" && onAdminStatus) await onAdminStatus("NO_SHOW")
@@ -130,11 +130,11 @@ export function ProfileDialogs({
   const changeField = (field) => (event) => {
     const { value } = event.target
     setError("")
-    setDraft((current) => (
-      field === "date"
-        ? { ...current, date: value, time: "" }
-        : { ...current, [field]: value }
-    ))
+    setDraft((current) => {
+      if (field === "date") return { ...current, date: value, time: "" }
+      if (field === "finalValue") return { ...current, finalValue: formatCurrencyMask(value, current.finalValue) }
+      return { ...current, [field]: value }
+    })
   }
 
   return (
@@ -318,12 +318,11 @@ export function ProfileDialogs({
             <p>{formatAppointmentDate(appointment.date)} · {appointment.time}</p>
           </div>
           <Input
-            label="Valor final do atendimento (R$)"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max="99999999.99"
-            step="0.01"
+            label="Valor final do atendimento"
+            type="text"
+            inputMode="numeric"
+            maxLength={20}
+            placeholder="R$ 0,00"
             required
             value={draft.finalValue}
             onChange={changeField("finalValue")}

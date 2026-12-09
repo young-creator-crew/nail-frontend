@@ -20,9 +20,11 @@ export function ButtonAction({
   return (
     <Component className={buttonClassName} {...componentProps}>
       <span>{children}</span>
-      <span className={styles.icon} aria-hidden="true">
-        {icon}
-      </span>
+      {icon ? (
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
     </Component>
   )
 }

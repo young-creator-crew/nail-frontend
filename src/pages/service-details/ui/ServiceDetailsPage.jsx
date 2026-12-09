@@ -4,6 +4,7 @@ import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { CalendarIcon } from "../../../shared/ui/icons/Icons"
+import { ServiceDetailSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import styles from "./ServiceDetailsPage.module.css"
 
 export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
@@ -19,7 +20,13 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
   }, [serviceId])
 
   if (isLoading) {
-    return <main className={styles.page}><div className={styles.notFound}>Carregando serviço...</div></main>
+    return (
+      <main className={styles.page}>
+        <div className={styles.content}>
+          <ServiceDetailSkeleton />
+        </div>
+      </main>
+    )
   }
 
   if (errorMessage || !service) {
@@ -86,7 +93,7 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
               <ButtonAction
                 className={styles.bookingButton}
                 href={isAdmin
-                  ? `/admin/meus-servicos/editar?id=${encodeURIComponent(service.idNailService ?? service.id)}`
+                  ? `/admin/meus-servicos/editar?id=${encodeURIComponent(service.idNailService ?? service.id)}&from=${encodeURIComponent(`/admin/servicos/${service.idNailService ?? service.id}`)}`
                   : service.active
                     ? `/agendamento?serviceId=${encodeURIComponent(service.idNailService ?? service.id)}`
                     : undefined}
