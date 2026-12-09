@@ -28,3 +28,4 @@ opencode.json
 
 # Credenciais e .envs
 *.env
+mock-finance.local.json
