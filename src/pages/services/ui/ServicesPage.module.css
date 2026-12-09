@@ -8,6 +8,12 @@
   margin: 0 auto;
 }
 
+.backLink {
+  width: max-content;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
 .eyebrow {
   color: var(--color-action-primary);
   font: var(--font-eyebrow);

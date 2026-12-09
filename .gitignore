@@ -29,3 +29,7 @@ opencode.json
 # Credenciais e .envs
 *.env
 mock-finance.local.json
+
+# Saídas temporárias do Playwright
+e2e/report/
+e2e/test-results/

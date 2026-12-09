@@ -3,6 +3,7 @@ import { getServices } from "../../entities/service/api/serviceApi"
 import { ServiceCard } from "../../entities/service/ui/ServiceCard"
 import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../shared/errors/userMessages"
+import { scrollToElementSmoothly, scrollToHashTarget } from "../../shared/lib/smoothScroll"
 import { ArrowUpRightIcon } from "../../shared/ui/icons/Icons"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { Carousel } from "../../shared/ui/carousel/Carousel"
@@ -77,7 +78,14 @@ export function Home() {
     const targetId = window.location.hash.slice(1)
     if (!targetId) return
 
-    document.getElementById(targetId)?.scrollIntoView()
+    const frameId = window.requestAnimationFrame(() => {
+      const targetElement = document.getElementById(targetId)
+      if (targetElement) {
+        scrollToElementSmoothly(targetElement)
+      }
+    })
+
+    return () => window.cancelAnimationFrame(frameId)
   }, [])
 
   useEffect(() => {
@@ -175,7 +183,15 @@ export function Home() {
               <ButtonAction className={styles.heroButton} href="/servicos">
                 Explorar serviços
               </ButtonAction>
-              <a className={styles.textLink} href="#inspiration">
+              <a
+                className={styles.textLink}
+                href="#inspiration"
+                onClick={(event) => {
+                  if (scrollToHashTarget("#inspiration")) {
+                    event.preventDefault()
+                  }
+                }}
+              >
                 Conheça nosso universo <span aria-hidden="true">↓</span>
               </a>
             </div>
@@ -192,7 +208,7 @@ export function Home() {
                 fetchPriority="high"
               />
             </div>
-            <a className={styles.heroBadge} href="/agendamento">
+            <a className={styles.heroBadge} href="/entrar">
               <ArrowUpRightIcon />
               <span>Seu próximo<br />momento</span>
             </a>
@@ -274,11 +290,11 @@ export function Home() {
         <section id="inspiration" className={styles.inspiration} aria-labelledby="inspiration-title">
           <div className={styles.inspirationHeading}>
             <div>
-              <h2 id="inspiration-title">Salve na sua <em>inspiração.</em></h2>
+              <h2 id="inspiration-title">Salve suas <em>inspirações.</em></h2>
             </div>
             <div className={styles.inspirationCta}>
               <p>Texturas, cores e possibilidades. Uma seleção para descobrir o que é a sua cara.</p>
-              <ButtonAction className={styles.inspirationButton} href="/servicos">
+              <ButtonAction className={styles.inspirationButton} href="/entrar">
                 Encontre seu estilo
               </ButtonAction>
             </div>

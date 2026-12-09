@@ -7,6 +7,7 @@ import { ServiceCard } from "../../../entities/service/ui/ServiceCard"
 import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
+import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { Carousel } from "../../../shared/ui/carousel/Carousel"
 import { ServiceCardsSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import styles from "./ServicesPage.module.css"
@@ -61,6 +62,11 @@ export function ServicesPage({ isAdmin = false }) {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
+        {!isAdmin && (
+          <ButtonBack className={styles.backLink} href="/">
+            Voltar ao início
+          </ButtonBack>
+        )}
         <header>
           <p className={styles.eyebrow}>Escolha seu próximo cuidado</p>
           <h1 className={styles.title}>Serviços e inspirações</h1>

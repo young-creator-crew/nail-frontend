@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react"
+import { scrollToHashTarget } from "../../shared/lib/smoothScroll"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { LogoutIcon, MoonIcon } from "../../shared/ui/icons/Icons"
 import styles from "./MarketingHeader.module.css"
@@ -53,6 +54,14 @@ export function MarketingHeader({
 
   const closeMenu = () => setIsMenuOpen(false)
 
+  const handleNavigationClick = (event, href) => {
+    closeMenu()
+
+    if (scrollToHashTarget(href)) {
+      event.preventDefault()
+    }
+  }
+
   return (
     <header className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
       <div className={styles.content}>
@@ -78,7 +87,7 @@ export function MarketingHeader({
           aria-label="Navegação da página"
         >
           {navigationLinks.map(({ href, label }) => (
-            <a href={href} key={href} onClick={closeMenu}>
+            <a href={href} key={href} onClick={(event) => handleNavigationClick(event, href)}>
               {label}
             </a>
           ))}
