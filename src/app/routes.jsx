@@ -3,6 +3,7 @@ import { AppointmentPage } from "../pages/appointment/ui/AppointmentPage"
 import { AdminAgenda } from "../pages/admin-agenda/AdminAgenda"
 import { AdminDashboard } from "../pages/admin-dashboard/AdminDashboard"
 import { AgendaPage } from "../pages/agenda/AgendaPage"
+import { FinancePage } from "../pages/finance/FinancePage"
 import { Cadastro } from "../pages/cadastro/Cadastro"
 import { AddService } from "../pages/my-services/AddService"
 import { EditService } from "../pages/my-services/EditService"
@@ -41,6 +42,7 @@ export function getRoute(pathname) {
   }
   if (path === "/admin") return { Page: AdminAgenda, role: "admin", shell: "marketing" }
   if (path === "/admin/dashboard") return { Page: AdminDashboard, role: "admin", shell: "marketing" }
+  if (path === "/admin/financeiro") return { Page: FinancePage, role: "admin", shell: "marketing" }
   if (path === "/admin/agenda") return { Page: AdminAgenda, role: "admin", shell: "marketing" }
   if (path === "/admin/servicos") {
     return { Page: AdminServicesPage, role: "admin", shell: "marketing" }

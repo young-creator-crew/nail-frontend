@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { cancelAppointment, listAllAppointments, listAppointments, rescheduleAppointment } from "../../../shared/api/services/appointmentApi"
+import { cancelAppointment, completeAppointment, listAllAppointments, listAppointments, rescheduleAppointment } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
 import { toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
@@ -21,7 +21,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
   useEffect(() => {
     const controller = new AbortController()
     const list = (view) => isAdmin
-      ? listAllAppointments(view, controller.signal)
+      ? listAllAppointments(userId, view, controller.signal)
       : listAppointments(userId, view, controller.signal)
 
     Promise.all([
@@ -64,16 +64,23 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
     if (!overlay?.appointment?.id || resolveProfileUserId(getSessionUser()) !== userId) {
       throw new Error("A sessão mudou. Entre novamente para continuar.")
     }
+    if (type === "complete" && (!isAdmin || getSessionUser()?.userType !== "ADMIN")) {
+      throw new Error("Entre com uma conta administrativa para concluir o atendimento.")
+    }
     setSaving(true)
     try {
       if (type === "cancel") await cancelAppointment(overlay.appointment.id)
+      else if (type === "complete") await completeAppointment(overlay.appointment.id, userId, values)
       else await rescheduleAppointment(overlay.appointment.id, values)
       if (resolveProfileUserId(getSessionUser()) !== userId) {
         throw new Error("A sessão mudou durante a operação. Confira o agendamento novamente.")
       }
       setOverlay(null)
-      setFeedback(type === "cancel" ? "Agendamento cancelado." : "Agendamento remarcado.")
-      toast.success(type === "cancel" ? "Agendamento cancelado." : "Agendamento remarcado.")
+      const message = type === "cancel" ? "Agendamento cancelado."
+        : type === "complete" ? "Atendimento concluído e receita registrada."
+          : "Agendamento remarcado."
+      setFeedback(message)
+      toast.success(message)
       setVersion((previous) => previous + 1)
     } finally {
       setSaving(false)
@@ -99,7 +106,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
             onCloseActions={closeOverlay}
             returnFocusRef={returnFocusRef}
           />
-          {includeHistory && <AppointmentTable appointments={state.history} isAdmin={isAdmin} history />}
+          {includeHistory && <AppointmentTable appointments={state.history} isAdmin={isAdmin} history onComplete={isAdmin ? openOverlay : undefined} />}
         </>
       )}
       {overlay && overlay.type !== "menu" && (
@@ -110,6 +117,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
           onBack={(type) => setOverlay((previous) => ({ ...previous, type }))}
           onCancel={() => changeAppointment("cancel")}
           onReschedule={(values) => changeAppointment("reschedule", values)}
+          onComplete={(value) => changeAppointment("complete", value)}
           busy={saving}
           returnFocusRef={returnFocusRef}
         />

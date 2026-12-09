@@ -12,14 +12,16 @@ const titles = {
   delete: "Desativar sua conta?",
   reschedule: "Remarcar agendamento",
   cancel: "Cancelar agendamento?",
+  complete: "Concluir atendimento",
 }
 
-export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, onSave, onDeactivate, onCancel, onReschedule, busy = false, returnFocusRef }) {
+export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, onSave, onDeactivate, onCancel, onReschedule, onComplete, busy = false, returnFocusRef }) {
   const [draft, setDraft] = useState(() => ({
     name: profile?.name ?? "",
     phone: profile?.phone ?? "",
     date: appointment?.date ?? "",
     time: appointment?.time ?? "",
+    finalValue: "",
   }))
   const [error, setError] = useState("")
   const submitting = useRef(false)
@@ -35,6 +37,12 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
       else if (mode === "delete" && onDeactivate) await onDeactivate()
       else if (mode === "cancel" && onCancel) await onCancel()
       else if (mode === "reschedule" && onReschedule) await onReschedule({ date: draft.date, time: draft.time })
+      else if (mode === "complete" && onComplete) {
+        if (!/^\d{1,8}(\.\d{1,2})?$/.test(draft.finalValue)) {
+          throw new Error("Informe um valor entre R$ 0,00 e R$ 99.999.999,99, com até duas casas decimais.")
+        }
+        await onComplete(Number(draft.finalValue))
+      }
       else throw new Error("Esta ação ainda não está disponível.")
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : "Não foi possível atualizar os dados."
@@ -143,6 +151,37 @@ export function ProfileDialogs({ mode, profile, appointment, onClose, onBack, on
             </ButtonAction>
             {mode === "reschedule" && <ButtonAction type="button" className={styles.secondary} icon="" disabled={busy} onClick={() => onBack("menu")} data-initial-focus>Voltar</ButtonAction>}
           </div>
+        </form>
+      )}
+      {mode === "complete" && appointment && (
+        <form className={styles.form} onSubmit={submit}>
+          <div className={styles.summary}>
+            <strong>Serviço realizado: {appointment.service}</strong>
+            <p>Valor inicial: {formatAppointmentPrice(appointment.price)}</p>
+            <p>{formatAppointmentDate(appointment.date)} · {appointment.time}</p>
+          </div>
+          <Input
+            label="Valor final do atendimento (R$)"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            max="99999999.99"
+            step="0.01"
+            required
+            value={draft.finalValue}
+            onChange={changeField("finalValue")}
+            disabled={busy}
+            data-initial-focus
+            aria-describedby="complete-appointment-help"
+            className={styles.input}
+          />
+          <p className={styles.help} id="complete-appointment-help">
+            Ao concluir o atendimento, o valor informado será registrado automaticamente no financeiro.
+          </p>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <ButtonAction type="submit" className={styles.primary} disabled={busy || !onComplete}>
+            {busy ? "Concluindo atendimento..." : "Confirmar conclusão"}
+          </ButtonAction>
         </form>
       )}
     </Modal>

@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Chart, registerables } from "chart.js"
 import { getAdminDashboard } from "../../../entities/dashboard/api/dashboardApi"
-import {
-  ArrowUpRightIcon,
-  CalendarIcon,
-  DashboardIcon,
-  UserIcon,
-  WalletIcon,
-} from "../../../shared/ui/icons/Icons"
+import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import styles from "./AdminDashboard.module.css"
 
 Chart.register(...registerables)
@@ -31,13 +25,6 @@ function formatWeekDay(value) {
 
 function formatMoney(value) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value)
-}
-
-function colorWithOpacity(color, opacityHex = "33") {
-  if (typeof color !== "string") return color
-  const value = color.trim()
-  if (/^#[0-9a-fA-F]{6}$/.test(value)) return `${value}${opacityHex}`
-  return value
 }
 
 function getInitialPeriod() {
@@ -111,7 +98,6 @@ function normalizeDashboardResponse(response, period) {
 }
 
 export function AdminDashboard() {
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches)
   const [period, setPeriod] = useState(getInitialPeriod)
   const [dashboard, setDashboard] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -121,16 +107,6 @@ export function AdminDashboard() {
   const [showTable, setShowTable] = useState(false)
   const chartRef = useRef(null)
   const chartInstanceRef = useRef(null)
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)")
-    const handleChange = (event) => setIsMobile(event.matches)
-
-    setIsMobile(media.matches)
-    media.addEventListener("change", handleChange)
-
-    return () => media.removeEventListener("change", handleChange)
-  }, [])
 
   useEffect(() => {
     setIsLoading(true)
@@ -149,7 +125,7 @@ export function AdminDashboard() {
       .finally(() => setIsLoading(false))
   }, [period])
 
-  const visibleDays = isMobile ? 7 : 15
+  const visibleDays = 15
 
   const chartDaily = useMemo(
     () => dashboard?.daily?.slice(-visibleDays) ?? [],
@@ -199,27 +175,26 @@ export function AdminDashboard() {
             label: "Criados",
             data: chartDaily.map((item) => item.created),
             borderColor: createdColor,
-            backgroundColor: colorWithOpacity(createdColor),
-            borderWidth: 1,
-            borderRadius: { topLeft: 5, topRight: 5 },
+            backgroundColor: createdColor,
+            borderWidth: 0,
+            borderRadius: { topLeft: 4, topRight: 4 },
             barPercentage: 0.56,
             categoryPercentage: 0.8,
             hidden: !showCreated,
             order: 1,
           },
           {
-            type: "line",
+            type: "bar",
             label: "Concluídos",
             data: chartDaily.map((item) => item.completed),
             borderColor: completedColor,
             backgroundColor: completedColor,
-            borderWidth: 3,
-            tension: 0.35,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            fill: false,
+            borderWidth: 0,
+            borderRadius: { topLeft: 4, topRight: 4 },
+            barPercentage: 0.56,
+            categoryPercentage: 0.8,
             hidden: !showCompleted,
-            order: 0,
+            order: 2,
           },
         ],
       },
@@ -240,23 +215,12 @@ export function AdminDashboard() {
         scales: {
             x: {
               grid: { display: false, drawBorder: false },
-              title: {
-                display: true,
-                text: "Dia do período",
-              color: "#67665f",
-              font: { size: 12, family: "Roboto" },
-            },
             },
             y: {
               beginAtZero: true,
-              ticks: { precision: 0 },
+              suggestedMax: 20,
+              ticks: { precision: 0, stepSize: 5 },
               grid: { drawBorder: false },
-              title: {
-                display: true,
-                text: "Nº de agendamentos",
-              color: "#67665f",
-              font: { size: 12, family: "Roboto" },
-            },
           },
         },
       },
@@ -285,7 +249,6 @@ export function AdminDashboard() {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <div className={styles.breadcrumb}><DashboardIcon /><span>Área administrativa</span><b>/</b><strong>Dashboard</strong></div>
         <header className={styles.header}>
           <div>
             <p className={styles.eyebrow}>SEU NEGÓCIO, EM PERSPECTIVA</p>
@@ -295,51 +258,42 @@ export function AdminDashboard() {
             )}
           </div>
           {!isLoading && !errorMessage && dashboard && (
-            <article className={styles.profile} aria-label="Perfil administrador">
-              <span className={styles.icon}><UserIcon /></span>
-              <span>
-                <b>{dashboard.adminName ? dashboard.adminName.split(" ")[0] : "Perfil administrativo"}</b>
-                <small>Administradora</small>
-              </span>
-              <i aria-hidden="true" />
-            </article>
+            <section className={styles.periodPanel} aria-label="Visão geral do período">
+              <div className={styles.periodContext}>
+                <h2>Visão geral</h2>
+                <p>Os indicadores acompanham o período selecionado.</p>
+              </div>
+              <div className={styles.periodControls}>
+                <button type="button" aria-label="Período anterior" onClick={() => shiftPeriod(-15)}>‹</button>
+                <span className={styles.periodRange} aria-live="polite">
+                  <b>{`${formatShortDate(dashboard.startDate)} — ${formatShortDate(dashboard.endDate)}`}</b>
+                  <small>{`${dashboard.endDate.slice(0, 4)} · ${dashboard.periodDays} dias`}</small>
+                </span>
+                <button type="button" aria-label="Próximo período" onClick={() => shiftPeriod(15)}>›</button>
+              </div>
+            </section>
           )}
         </header>
         {isLoading && <p className={styles.status} role="status">Carregando dashboard...</p>}
         {!isLoading && errorMessage && <p className={styles.statusError} role="alert">{errorMessage}</p>}
         {!isLoading && !errorMessage && dashboard && (
           <>
-            <section className={styles.overview} aria-label="Visão geral">
-              <div className={styles.sectionHeading}>
-                <h2><span aria-hidden="true" />Visão geral</h2>
-              </div>
-              <div className={styles.periodControls}>
-                <button type="button" aria-label="Período anterior" onClick={() => shiftPeriod(-15)}>‹</button>
-                <CalendarIcon className={styles.icon} />
-                <span>
-                  <b>{`${formatShortDate(dashboard.startDate)} - ${formatShortDate(dashboard.endDate)}`}</b>
-                  <small>{`${dashboard.endDate.slice(0, 4)} · ${dashboard.periodDays} dias`}</small>
-                </span>
-                <button type="button" aria-label="Próximo período" onClick={() => shiftPeriod(15)}>›</button>
-              </div>
-            </section>
-
             <section className={styles.analyticsGrid} aria-label="Painel analítico">
               <section className={styles.kpis} aria-label="Indicadores do dashboard">
-                <article className={`${styles.card} ${styles.highlight}`}>
-                  <div className={styles.cardTop}><span>Estimativa de ganhos</span><span className={styles.icon}><WalletIcon /></span></div>
+                <article className={`${styles.card} ${styles.revenueCard}`}>
+                  <span className={styles.cardLabel}>Estimativa de ganhos</span>
                   <strong>{formatMoney(dashboard.completedRevenue)}</strong>
                   <small>{`${completedTotalPeriod} atendimentos concluídos`}</small>
                 </article>
 
-                <article className={styles.card}>
-                  <div className={styles.cardTop}><span>Agendamentos cancelados</span><span className={styles.icon}><CalendarIcon /></span></div>
+                <article className={`${styles.card} ${styles.cancelledCard}`}>
+                  <span className={styles.cardLabel}>Agendamentos cancelados</span>
                   <strong>{String(dashboard.cancelledTotal).padStart(2, "0")}</strong>
-                  <small className={styles.positive}><em>{`${dashboard.cancellationRate.toFixed(2)}% de taxa no período`}</em></small>
+                  <small>{`${dashboard.cancellationRate.toFixed(2)}% de taxa no período`}</small>
                 </article>
 
-                <article className={styles.card}>
-                  <div className={styles.cardTop}><span>Dia de maior movimento</span><span className={styles.icon}><CalendarIcon /></span></div>
+                <article className={`${styles.card} ${styles.busiestCard}`}>
+                  <span className={styles.cardLabel}>Dia de maior movimento</span>
                   <strong>{dashboard.busiestDay ? formatWeekDay(dashboard.busiestDay.date) : "—"}</strong>
                   <small>{dashboard.busiestDay ? `${formatShortDate(dashboard.busiestDay.date)} · ${dashboard.busiestDay.created} agendamentos criados` : "Sem dados suficientes"}</small>
                 </article>
@@ -355,43 +309,51 @@ export function AdminDashboard() {
                       {` ${chartDaily[0] ? formatShortDate(chartDaily[0].date) : "--/--"} — ${chartDaily.at(-1) ? formatShortDate(chartDaily.at(-1).date) : "--/--"}`}
                     </p>
                   </div>
-                  <p className={styles.periodBadge}>{`${visibleDays} dias`}</p>
                 </div>
 
-                <div className={styles.totals}>
-                  <span><i className={styles.createdDot} /><b>{createdTotal}</b>criados no período</span>
-                  <span><i className={styles.completedDot} /><b>{completedTotal}</b>concluídos no período</span>
-                </div>
-
-                <div className={styles.legend}>
+                <div className={styles.seriesToggles} role="group" aria-label="Totais e séries do gráfico">
                   <button
-                    className={showCreated ? "" : styles.hiddenSeries}
+                    className={styles.seriesToggle}
                     type="button"
+                    aria-pressed={showCreated}
                     onClick={() => setShowCreated((current) => !current)}
                   >
-                    <i className={styles.createdDot} />Criados
+                    <strong className={`${styles.seriesTotal} ${styles.createdTotal}`}>{createdTotal}</strong>
+                    <span className={styles.seriesLabel}>
+                      <i className={styles.createdDot} />
+                      <span>Criados</span>
+                      {showCreated && <b aria-hidden="true">✓</b>}
+                    </span>
                   </button>
                   <button
-                    className={showCompleted ? "" : styles.hiddenSeries}
+                    className={styles.seriesToggle}
                     type="button"
+                    aria-pressed={showCompleted}
                     onClick={() => setShowCompleted((current) => !current)}
                   >
-                    <i className={styles.completedDot} />Concluídos
+                    <strong className={`${styles.seriesTotal} ${styles.completedTotal}`}>{completedTotal}</strong>
+                    <span className={styles.seriesLabel}>
+                      <i className={styles.completedDot} />
+                      <span>Concluídos</span>
+                      {showCompleted && <b aria-hidden="true">✓</b>}
+                    </span>
                   </button>
                 </div>
 
-                <div className={styles.chartCanvas}>
-                  {chartDaily.length > 0 ? (
-                    <canvas ref={chartRef} aria-label="Gráfico de barras e linha de agendamentos" role="img" />
-                  ) : (
-                    <p role="status">Nenhum dado diário disponível para este período.</p>
-                  )}
+                <div className={styles.chartSurface}>
+                  <div className={styles.chartCanvas}>
+                    {chartDaily.length > 0 ? (
+                      <canvas ref={chartRef} aria-label="Gráfico de agendamentos criados e concluídos" role="img" />
+                    ) : (
+                      <p role="status">Nenhum dado diário disponível para este período.</p>
+                    )}
+                  </div>
                 </div>
 
                 {chartDaily.length > 0 && <p className={styles.chartHint}>Passe o mouse ou toque no gráfico para ver os detalhes.</p>}
 
-                <button className={styles.tableToggle} type="button" onClick={() => setShowTable((current) => !current)}>
-                  {showTable ? "Ocultar tabela" : "Ver dados em tabela"} <ArrowUpRightIcon />
+                <button className={styles.tableToggle} type="button" aria-expanded={showTable} onClick={() => setShowTable((current) => !current)}>
+                  {showTable ? "Ocultar tabela" : "Ver dados em tabela"} <span aria-hidden="true">{showTable ? "▲" : "▼"}</span>
                 </button>
 
                 {showTable && (
@@ -421,12 +383,11 @@ export function AdminDashboard() {
             </section>
 
             <section className={styles.support}>
-              <p className={styles.supportIcon} aria-hidden="true">✧</p>
-              <div>
-                <h2>Mais organização. Mais tempo pra criar.</h2>
+              <div className={styles.supportText}>
+                <h2>Mais organização. Mais tempo para criar.</h2>
                 <p>Acompanhe os indicadores e planeje seus próximos dias de atendimento.</p>
               </div>
-              <a href="/admin/agenda">Abrir minha agenda <ArrowUpRightIcon /></a>
+              <ButtonAction href="/admin/agenda" className={styles.agendaButton}>Abrir minha agenda</ButtonAction>
             </section>
 
             <p className={styles.notice}>
