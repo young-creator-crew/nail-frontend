@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react"
 import { getServices } from "../../entities/service/api/serviceApi"
 import { ServiceCard } from "../../entities/service/ui/ServiceCard"
+import { clearSessionUser, getSessionUser } from "../../shared/auth/session"
+import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../shared/errors/userMessages"
 import { ArrowUpRightIcon } from "../../shared/ui/icons/Icons"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { Carousel } from "../../shared/ui/carousel/Carousel"
+import { redirectWithToast } from "../../shared/ui/toast/toast"
 import { MarketingFooter } from "../../widgets/marketing-footer/MarketingFooter"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
+import { adminNavigationLinks, clientNavigationLinks } from "../../widgets/marketing-header/navigation"
 import styles from "./Home.module.css"
 
 const heroImage =
@@ -54,9 +58,20 @@ function FlowerDecoration({ className }) {
 }
 
 export function Home() {
+  const [sessionUser, setSessionUser] = useState(getSessionUser)
   const [services, setServices] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState("")
+
+  useEffect(() => {
+    const restoreSession = () => setSessionUser(getSessionUser())
+    window.addEventListener("nail-session-change", restoreSession)
+    window.addEventListener("storage", restoreSession)
+    return () => {
+      window.removeEventListener("nail-session-change", restoreSession)
+      window.removeEventListener("storage", restoreSession)
+    }
+  }, [])
 
   useEffect(() => {
     const targetId = window.location.hash.slice(1)
@@ -71,7 +86,7 @@ export function Home() {
     getServices()
       .then((response) => {
         if (!Array.isArray(response)) {
-          throw new Error("A API retornou uma lista de serviços inválida.")
+          throw createUserError(USER_ERROR_MESSAGES.loadFailed)
         }
 
         if (isMounted) {
@@ -80,11 +95,7 @@ export function Home() {
       })
       .catch((error) => {
         if (isMounted) {
-          setErrorMessage(
-            error instanceof Error
-              ? error.message
-              : "Não foi possível carregar os serviços.",
-          )
+          setErrorMessage(getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed))
         }
       })
       .finally(() => {
@@ -109,9 +120,42 @@ export function Home() {
     return servicesWithImages.slice(0, 3)
   }, [services])
 
+  const isAdmin = sessionUser?.userType === "ADMIN"
+  const accountHref = isAdmin ? "/admin/perfil" : sessionUser ? "/perfil" : "/entrar"
+  const accountLabel = isAdmin ? "Minha conta" : sessionUser ? "Meu perfil" : "Entrar"
+  const navigationLinks = isAdmin ? adminNavigationLinks : sessionUser ? clientNavigationLinks : undefined
+  const footerNavigation = isAdmin
+    ? [
+        { title: "Gestão", links: adminNavigationLinks },
+        { title: "Sua conta", links: [{ label: "Meu perfil", href: "/admin/perfil" }] },
+      ]
+    : sessionUser
+      ? [
+          { title: "Explore", links: [
+            { label: "Serviços", href: "/servicos" },
+            { label: "Minha agenda", href: "/agenda" },
+            { label: "Agendar horário", href: "/agendamento" },
+          ] },
+          { title: "Sua conta", links: [{ label: "Meu perfil", href: "/perfil" }] },
+        ]
+      : undefined
+  const logout = () => {
+    clearSessionUser()
+    redirectWithToast("/entrar", "Você saiu da conta.")
+  }
+
   return (
     <div className={styles.page}>
-      <MarketingHeader />
+      <MarketingHeader
+        brandHref={isAdmin ? "/admin" : "/"}
+        navigationLinks={navigationLinks}
+        loginHref={accountHref}
+        loginLabel={accountLabel}
+        actionHref={isAdmin ? "/admin/meus-servicos/adicionar" : "/cadastro"}
+        actionLabel={isAdmin ? "Novo serviço" : "Criar conta"}
+        onLogout={sessionUser ? logout : undefined}
+        showMobileAccount={Boolean(sessionUser)}
+      />
 
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
@@ -201,7 +245,7 @@ export function Home() {
             {isLoading && <p className={styles.status} role="status">Carregando serviços...</p>}
             {!isLoading && errorMessage && (
               <p className={styles.statusError} role="alert">
-                Não foi possível carregar os serviços: {errorMessage}
+                {errorMessage}
               </p>
             )}
             {!isLoading && !errorMessage && services.length === 0 && (
@@ -292,7 +336,10 @@ export function Home() {
 
       </main>
 
-      <MarketingFooter />
+      <MarketingFooter
+        brandHref={isAdmin ? "/admin" : "/"}
+        navigationGroups={footerNavigation}
+      />
     </div>
   )
 }

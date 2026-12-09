@@ -27,12 +27,10 @@
 .secondary {
   width: 100%;
   min-height: 52px;
+  justify-content: center;
+  gap: 10px;
   border-radius: 999px;
   font-size: 14px;
-}
-
-.primary {
-  justify-content: space-between;
 }
 
 .safe {
@@ -101,6 +99,66 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.timeField {
+  display: grid;
+  gap: 10px;
+}
+
+.timeLabel {
+  color: var(--color-text-primary);
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.timeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.timeSlot {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 10px;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.timeSlot:hover:not(:disabled) {
+  border-color: var(--color-action-primary);
+  background: var(--color-surface);
+}
+
+.timeSlot:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+.timeSlotSelected {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+  font-weight: 700;
+}
+
+.timeSlotSelected:hover:not(:disabled) {
+  border-color: var(--color-action-primary-hover);
+  background: var(--color-action-primary-hover);
+}
+
+.retry {
+  margin-left: 8px;
+  color: var(--color-action-primary);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 @media (max-width: 767px) {

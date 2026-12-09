@@ -1,11 +1,14 @@
 import { useState } from "react"
 import { loginUser } from "../../../shared/api/services/authApi"
 import { setSessionUser } from "../../../shared/auth/session"
+import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { redirectWithToast, toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { AuthPageLayout } from "./AuthPageLayout"
 import styles from "./AuthForm.module.css"
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function Login() {
   const [formData, setFormData] = useState({
@@ -24,20 +27,34 @@ export function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    const email = formData.email.trim()
+    const password = formData.password
+
+    if (!email || !password) {
+      const message = USER_ERROR_MESSAGES.loginFieldsRequired
+      setFeedback(message)
+      toast.error(message)
+      return
+    }
+    if (!EMAIL_PATTERN.test(email)) {
+      const message = USER_ERROR_MESSAGES.invalidCredentials
+      setFeedback(message)
+      toast.error(message)
+      return
+    }
+
     setIsSubmitting(true)
     setFeedback("")
 
     try {
       const user = await loginUser({
-        email: formData.email.trim(),
-        password: formData.password,
+        email,
+        password,
       })
       setSessionUser(user)
       redirectWithToast(user.userType === "ADMIN" ? "/admin/dashboard" : "/perfil", "Login realizado com sucesso.")
     } catch (error) {
-      const message = error instanceof Error
-        ? error.message
-        : "Não foi possível entrar na sua conta."
+      const message = getUserErrorMessage(error, USER_ERROR_MESSAGES.generic)
       setFeedback(message)
       toast.error(message)
     } finally {
@@ -74,6 +91,7 @@ export function Login() {
               className={styles.input}
               label="E-mail"
               labelClassName={styles.label}
+              maxLength={255}
               name="email"
               onChange={updateField}
               placeholder="seu@email.com"
@@ -102,6 +120,7 @@ export function Login() {
               }
               label="Senha"
               labelClassName={styles.label}
+              maxLength={128}
               name="password"
               onChange={updateField}
               placeholder="Digite sua senha"

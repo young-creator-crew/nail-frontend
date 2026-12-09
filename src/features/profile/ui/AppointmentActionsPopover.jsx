@@ -1,12 +1,17 @@
 import { useEffect, useRef } from "react"
 import styles from "./AppointmentActionsPopover.module.css"
 
-export function AppointmentActionsPopover({ id, onSelect, onClose, returnFocusRef }) {
+const defaultActions = [
+  { type: "reschedule", label: "Remarcar" },
+  { type: "cancel", label: "Cancelar", danger: true },
+]
+
+export function AppointmentActionsPopover({ id, actions = defaultActions, onSelect, onClose, returnFocusRef }) {
   const popoverRef = useRef(null)
 
   useEffect(() => {
     const popover = popoverRef.current
-    popover.querySelector("button").focus()
+    popover.querySelector("button")?.focus()
     const closeOutside = (event) => {
       if (!popover.contains(event.target) && !returnFocusRef?.current?.contains(event.target)) onClose()
     }
@@ -28,8 +33,16 @@ export function AppointmentActionsPopover({ id, onSelect, onClose, returnFocusRe
   return (
     <div id={id} ref={popoverRef} className={styles.popover} role="group" aria-label="Ações do agendamento">
       <p>AÇÕES DO AGENDAMENTO</p>
-      <button type="button" onClick={() => onSelect("reschedule")}>Remarcar</button>
-      <button className={styles.cancel} type="button" onClick={() => onSelect("cancel")}>Cancelar</button>
+      {actions.map((action) => (
+        <button
+          key={action.type}
+          className={action.danger ? styles.cancel : undefined}
+          type="button"
+          onClick={() => onSelect(action.type)}
+        >
+          {action.label}
+        </button>
+      ))}
     </div>
   )
 }

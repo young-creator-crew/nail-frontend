@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { getServiceById } from "../../../entities/service/api/serviceApi"
+import { getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { CalendarIcon } from "../../../shared/ui/icons/Icons"
@@ -13,7 +14,7 @@ export function ServiceDetailsPage({ serviceId, isAdmin = false }) {
   useEffect(() => {
     getServiceById(serviceId)
       .then(setService)
-      .catch((error) => setErrorMessage(error instanceof Error ? error.message : "Não foi possível carregar o serviço."))
+      .catch((error) => setErrorMessage(getUserErrorMessage(error, USER_ERROR_MESSAGES.loadFailed)))
       .finally(() => setIsLoading(false))
   }, [serviceId])
 

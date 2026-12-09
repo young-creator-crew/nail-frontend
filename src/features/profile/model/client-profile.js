@@ -1,6 +1,7 @@
 import { getProfile, updateProfile } from "../../../shared/api/services/profileApi"
 import { getSessionUser, setSessionUser } from "../../../shared/auth/session"
-import { isValidE164Phone } from "./phone-number"
+import { createUserError, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
+import { isValidE164Phone, normalizePhoneInput } from "./phone-number"
 
 export function resolveProfileUserId(user) {
   return user?.id ?? user?.idNailUser ?? user?.idUser ?? null
@@ -9,7 +10,7 @@ export function resolveProfileUserId(user) {
 export function validateProfileResponse(profile) {
   if (!profile || typeof profile.name !== "string" || typeof profile.email !== "string"
     || (profile.phone != null && typeof profile.phone !== "string")) {
-    throw new Error("A API retornou dados de perfil inválidos.")
+    throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   }
   return profile
 }
@@ -17,7 +18,7 @@ export function validateProfileResponse(profile) {
 function updateProfileSession(userId, profile) {
   const currentSession = getSessionUser()
   if (resolveProfileUserId(currentSession) !== userId) {
-    throw new Error("A sessão mudou durante a operação. Entre novamente.")
+    throw createUserError(USER_ERROR_MESSAGES.sessionChanged)
   }
   setSessionUser({
     ...currentSession,
@@ -29,25 +30,25 @@ function updateProfileSession(userId, profile) {
 
 export async function loadClientProfile(userId, config = {}) {
   const profile = validateProfileResponse(await getProfile(config))
-  if (config.signal?.aborted) throw new Error("Carregamento de perfil cancelado.")
+  if (config.signal?.aborted) throw createUserError(USER_ERROR_MESSAGES.loadFailed)
   updateProfileSession(userId, profile)
   return profile
 }
 
 export async function saveClientProfile(userId, draft) {
   const name = draft.name.trim()
-  if (!name) throw new Error("Informe seu nome.")
+  if (!name) throw createUserError("Informe seu nome para continuar.")
   const session = getSessionUser()
   if (!userId || resolveProfileUserId(session) !== userId) {
-    throw new Error("Não foi possível identificar o usuário da sessão. Entre novamente.")
+    throw createUserError(USER_ERROR_MESSAGES.sessionExpired)
   }
 
-  const phone = draft.phone.trim()
+  const phone = normalizePhoneInput(draft.phone)
   if (phone && !isValidE164Phone(phone)) {
-    throw new Error("Informe o telefone no formato internacional E.164, por exemplo +5511999999999.")
+    throw createUserError(USER_ERROR_MESSAGES.invalidPhone)
   }
   if (!phone && session.phone) {
-    throw new Error("A API ainda não permite remover o telefone do perfil.")
+    throw createUserError(USER_ERROR_MESSAGES.phoneRequired)
   }
 
   const payload = { name }

@@ -1,4 +1,11 @@
 import axios from "axios"
+import { clearSessionUser, getSessionUser } from "../auth/session"
+import { createUserError, resolveHttpErrorMessage, USER_ERROR_MESSAGES } from "../errors/userMessages"
+
+function resolveSessionUserId() {
+  const user = getSessionUser()
+  return user?.id ?? user?.idNailUser ?? user?.idUser ?? null
+}
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8080",
@@ -14,25 +21,38 @@ if (apiClient.defaults?.headers) {
   delete apiClient.defaults.headers.patch?.["Content-Type"]
 }
 
+apiClient.interceptors.request.use((config) => {
+  const userId = resolveSessionUserId()
+  if (userId != null) {
+    const headers = config.headers ?? {}
+    const hasHeader = typeof headers.has === "function"
+      ? headers.has("X-User-Id")
+      : Object.keys(headers).some((key) => key.toLowerCase() === "x-user-id")
+    if (!hasHeader) {
+      if (typeof headers.set === "function") {
+        headers.set("X-User-Id", String(userId))
+      } else {
+        headers["X-User-Id"] = String(userId)
+      }
+      config.headers = headers
+    }
+  }
+  return config
+})
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error),
+  (error) => {
+    if (error?.response?.status === 404 && error?.response?.data?.message === "Active user not found.") {
+      clearSessionUser()
+    }
+    return Promise.reject(error)
+  },
 )
-
-function getErrorMessage(error) {
-  if (error?.response?.status === 401) {
-    return error?.response?.data?.message
-      || "Sua sessão expirou ou não é válida. Entre novamente."
-  }
-
-  return error?.response?.data?.message
-    || error?.message
-    || "Não foi possível comunicar com a API."
-}
 
 export async function request(method, url, options = {}) {
   if (!url) {
-    throw new Error("O endpoint da API não foi configurado.")
+    throw createUserError(USER_ERROR_MESSAGES.generic)
   }
 
   try {
@@ -43,10 +63,10 @@ export async function request(method, url, options = {}) {
     })
     return response.data
   } catch (error) {
-    const normalizedError = new Error(getErrorMessage(error))
-    normalizedError.cause = error
-    normalizedError.status = error?.response?.status
-    throw normalizedError
+    throw createUserError(resolveHttpErrorMessage(error), {
+      cause: error,
+      status: error?.response?.status,
+    })
   }
 }
 

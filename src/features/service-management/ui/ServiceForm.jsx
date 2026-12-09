@@ -3,16 +3,16 @@ import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { ButtonBack } from "../../../shared/ui/button-back/ButtonBack"
 import { Input } from "../../../shared/ui/text-input/Input"
 import { Modal } from "../../../shared/ui/modal/Modal"
+import {
+  applyFieldValidationMessage,
+  getUserErrorMessage,
+  USER_ERROR_MESSAGES,
+} from "../../../shared/errors/userMessages"
 import { toast } from "../../../shared/ui/toast/toast"
 import styles from "./ServiceForm.module.css"
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"]
 const maxImageSize = 5 * 1024 * 1024
-
-function getErrorMessage(error, fallback) {
-  return error?.response?.data?.message
-    || (error instanceof Error ? error.message : fallback)
-}
 
 export function ServiceForm({
   initialService,
@@ -54,11 +54,11 @@ export function ServiceForm({
       return
     }
     if (!allowedImageTypes.includes(image.type)) {
-      reportError("Escolha uma imagem JPEG, PNG ou WebP.")
+      reportError(USER_ERROR_MESSAGES.invalidImage)
       return
     }
     if (image.size > maxImageSize) {
-      reportError("A imagem deve ter no máximo 5 MB.")
+      reportError(USER_ERROR_MESSAGES.invalidImage)
       return
     }
 
@@ -69,29 +69,55 @@ export function ServiceForm({
         setSelectedImage(image)
         setImagePreview(reader.result)
       } else {
-        reportError("Não foi possível carregar a prévia da imagem.")
+        reportError(USER_ERROR_MESSAGES.imagePreviewFailed)
       }
     }
     reader.onerror = () => {
-      reportError("Não foi possível carregar a prévia da imagem.")
+      reportError(USER_ERROR_MESSAGES.imagePreviewFailed)
     }
     reader.readAsDataURL(image)
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    const name = form.name.trim()
+    const description = form.description.trim()
+    const rawPrice = String(form.price).trim()
+    const rawDuration = String(form.estimatedDurationMinutes).trim()
+    const price = Number(rawPrice)
+    const estimatedDurationMinutes = Number(rawDuration)
+
+    if (!name) {
+      reportError("Informe o título do serviço para continuar.")
+      return
+    }
+    if (!description) {
+      reportError("Informe a descrição do serviço para continuar.")
+      return
+    }
+    if (!rawPrice || !/^\d{1,8}(\.\d{1,2})?$/.test(rawPrice) || !Number.isFinite(price) || price < 0 || price > 99999999.99) {
+      reportError(USER_ERROR_MESSAGES.invalidPrice)
+      return
+    }
+    if (!rawDuration || !Number.isInteger(estimatedDurationMinutes) || estimatedDurationMinutes < 1 || estimatedDurationMinutes > 1440) {
+      reportError(USER_ERROR_MESSAGES.invalidDuration)
+      return
+    }
+
     setFeedback("")
     setIsSubmitting(true)
 
     try {
       await onSubmit({
         ...form,
-        price: Number(form.price),
-        estimatedDurationMinutes: Number(form.estimatedDurationMinutes),
+        name,
+        description,
+        price,
+        estimatedDurationMinutes,
         image: selectedImage,
       })
     } catch (error) {
-      reportError(getErrorMessage(error, "Não foi possível salvar o serviço."))
+      reportError(getUserErrorMessage(error, USER_ERROR_MESSAGES.generic))
     } finally {
       setIsSubmitting(false)
     }
@@ -103,7 +129,7 @@ export function ServiceForm({
     try {
       await onDelete()
     } catch (error) {
-      reportError(getErrorMessage(error, "Não foi possível desativar o serviço."))
+      reportError(getUserErrorMessage(error, USER_ERROR_MESSAGES.generic))
       setIsDeleting(false)
     }
   }
@@ -173,6 +199,7 @@ export function ServiceForm({
               autoComplete="off"
               label="Título do serviço"
               labelClassName={styles.label}
+              maxLength={100}
               name="name"
               onChange={updateField}
               required
@@ -186,8 +213,14 @@ export function ServiceForm({
               <textarea
                 className={styles.textarea}
                 id="service-description"
+                maxLength={500}
                 name="description"
-                onChange={updateField}
+                onChange={(event) => {
+                  applyFieldValidationMessage(event)
+                  updateField(event)
+                }}
+                onInput={applyFieldValidationMessage}
+                onInvalid={applyFieldValidationMessage}
                 required
                 rows="4"
                 value={form.description}
@@ -197,26 +230,36 @@ export function ServiceForm({
             <Input
               label="Preço (R$)"
               labelClassName={styles.label}
+              max="99999999.99"
               min="0"
               name="price"
               onChange={updateField}
               required
               step="0.01"
               type="number"
+              validationMessage={USER_ERROR_MESSAGES.invalidPrice}
               value={form.price}
             />
 
             <Input
               label="Duração estimada (minutos)"
               labelClassName={styles.label}
+              max="1440"
               min="1"
               name="estimatedDurationMinutes"
               onChange={updateField}
               required
               step="1"
               type="number"
+              validationMessage={USER_ERROR_MESSAGES.invalidDuration}
               value={form.estimatedDurationMinutes}
             />
+
+            {isEditing && initialService?.active === false && (
+              <p className={styles.imageHelp} role="status">
+                Este serviço está desativado e não aparece no catálogo público.
+              </p>
+            )}
 
             {feedback && !isConfirmingDelete && (
               <p className={styles.feedback} role="alert">{feedback}</p>
@@ -224,7 +267,7 @@ export function ServiceForm({
           </div>
 
           <div className={styles.actions}>
-            {isEditing && (
+            {isEditing && initialService?.active !== false && (
               <button
                 className={styles.deleteButton}
                 disabled={isSubmitting || isDeleting}
