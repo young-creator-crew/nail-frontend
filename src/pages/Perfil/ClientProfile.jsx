@@ -9,6 +9,7 @@ import { deactivateProfile } from "../../shared/api/services/profileApi"
 import { redirectWithToast, toast } from "../../shared/ui/toast/toast"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
 import { UserIcon } from "../../shared/ui/icons/Icons"
+import { ProfileAccountSkeleton } from "../../shared/ui/skeleton/Skeleton"
 import { MarketingHeader } from "../../widgets/marketing-header/MarketingHeader"
 import { MarketingFooter } from "../../widgets/marketing-footer/MarketingFooter"
 import { adminNavigationLinks, clientNavigationLinks, publicNavigationLinks } from "../../widgets/marketing-header/navigation"
@@ -156,7 +157,7 @@ export function ClientProfile({ isAdmin = false }) {
             <ButtonAction className={styles.primary} href="/perfil">Ir para meu perfil</ButtonAction>
           </section>
         ) : loading ? (
-          <p className={styles.state} role="status">Carregando perfil...</p>
+          <ProfileAccountSkeleton />
         ) : loadError ? (
           <section className={styles.state} aria-label="Falha ao carregar perfil">
             <p className={styles.error} role="alert">{loadError}</p>

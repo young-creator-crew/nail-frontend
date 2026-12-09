@@ -16,15 +16,11 @@ function getRowActions(appointment, { isAdmin, history }) {
     ]
   }
   const actions = []
-  if (history) {
-    actions.push({ type: "complete", label: "Concluir atendimento" })
-  }
   if (appointment.statusCode === "SCHEDULED") {
     actions.push({ type: "confirm", label: "Confirmar" })
   }
-  if (history) {
-    actions.push({ type: "no_show", label: "Não compareceu", danger: true })
-  }
+  actions.push({ type: "complete", label: "Concluir atendimento" })
+  actions.push({ type: "no_show", label: "Não compareceu", danger: true })
   actions.push({ type: "admin_cancel", label: "Cancelar", danger: true })
   return actions
 }

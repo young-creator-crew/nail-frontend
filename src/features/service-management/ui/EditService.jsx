@@ -12,8 +12,51 @@ import { resolveProfileUserId } from "../../profile/model/client-profile"
 import { ServiceForm } from "./ServiceForm"
 import styles from "./ServiceForm.module.css"
 
+const DEFAULT_BACK_TARGET = {
+  href: "/admin/meus-servicos",
+  label: "Meus serviços",
+}
+
+function getBackTargetFromPath(pathname) {
+  if (!pathname || !pathname.startsWith("/") || pathname.startsWith("//")) {
+    return null
+  }
+  const normalized = pathname.replace(/\/+$/, "") || "/"
+  if (normalized.startsWith("/admin/servicos/")) {
+    return { href: normalized, label: "Voltar aos detalhes" }
+  }
+  if (normalized === "/admin/servicos") {
+    return { href: "/admin/servicos", label: "Voltar ao catálogo" }
+  }
+  if (normalized === "/admin/meus-servicos") {
+    return DEFAULT_BACK_TARGET
+  }
+  return null
+}
+
+function resolveBackTarget() {
+  const fromParam = new URLSearchParams(window.location.search).get("from")
+  const fromTarget = getBackTargetFromPath(fromParam)
+  if (fromTarget) return fromTarget
+
+  try {
+    if (document.referrer) {
+      const referrerUrl = new URL(document.referrer)
+      if (referrerUrl.origin === window.location.origin) {
+        const referrerTarget = getBackTargetFromPath(referrerUrl.pathname)
+        if (referrerTarget) return referrerTarget
+      }
+    }
+  } catch {
+    // Ignora referrer inválido e usa o destino padrão.
+  }
+
+  return DEFAULT_BACK_TARGET
+}
+
 export function EditService() {
   const serviceId = new URLSearchParams(window.location.search).get("id")
+  const backTarget = resolveBackTarget()
   const [session, setSession] = useState(getSessionUser)
   const userId = resolveProfileUserId(session)
   const isAdmin = Boolean(userId && session?.userType === "ADMIN")
@@ -96,17 +139,19 @@ export function EditService() {
       }],
       addons: [],
     }, updatedService.image)
-    redirectWithToast("/admin/meus-servicos", "Serviço atualizado com sucesso.")
+    redirectWithToast(backTarget.href, "Serviço atualizado com sucesso.")
   }
 
   const handleDelete = async () => {
     await deactivateService(serviceId)
-    redirectWithToast("/admin/meus-servicos", "Serviço desativado com sucesso.")
+    redirectWithToast(backTarget.href, "Serviço desativado com sucesso.")
   }
 
   return (
     <ServiceForm
       key={service?.idNailService ?? "loading"}
+      backHref={backTarget.href}
+      backLabel={backTarget.label}
       initialService={service}
       isEditing
       isLoading={isLoading}

@@ -11,6 +11,7 @@ import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
+import { TableSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import { resolveProfileUserId } from "../model/client-profile"
 import { AppointmentTable } from "./AppointmentTable"
 import { ProfileDialogs } from "./ProfileDialogs"
@@ -107,7 +108,7 @@ export function AppointmentSection({ userId, isAdmin = false, includeHistory = f
   return (
     <div className={styles.section}>
       {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
-      {!current ? <p role="status">Carregando agendamentos...</p> : state.error ? (
+      {!current ? <TableSkeleton rows={includeHistory ? 5 : 3} /> : state.error ? (
         <section className={styles.state}>
           <p className={styles.error} role="alert">{state.error}</p>
           <ButtonAction onClick={() => setVersion((previous) => previous + 1)}>Tentar novamente</ButtonAction>

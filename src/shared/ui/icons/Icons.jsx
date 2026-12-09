@@ -96,6 +96,15 @@ export function WalletIcon({ className = "" }) {
   )
 }
 
+export function SearchIcon({ className = "" }) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M20 20l-4.2-4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function ArrowUpRightIcon({ className = "" }) {
   return (
     <svg className={className} viewBox="0 0 18 18" fill="none" aria-hidden="true">

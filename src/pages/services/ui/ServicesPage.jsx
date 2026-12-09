@@ -8,6 +8,7 @@ import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { Carousel } from "../../../shared/ui/carousel/Carousel"
+import { ServiceCardsSkeleton } from "../../../shared/ui/skeleton/Skeleton"
 import styles from "./ServicesPage.module.css"
 
 export function ServicesPage({ isAdmin = false }) {
@@ -87,7 +88,7 @@ export function ServicesPage({ isAdmin = false }) {
               />
             </div>
 
-            {isLoading ? <p role="status">Carregando serviços...</p> : errorMessage ? (
+            {isLoading ? <ServiceCardsSkeleton /> : errorMessage ? (
               <p role="alert">{errorMessage}</p>
             ) : filteredServices.length > 0 ? (
               <Carousel className={styles.services} label="Catálogo de serviços" key={`${selectedCategory}:${searchTerm}`}>

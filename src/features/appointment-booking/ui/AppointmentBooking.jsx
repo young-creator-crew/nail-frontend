@@ -3,7 +3,7 @@ import { getServiceById } from "../../../entities/service/api/serviceApi"
 import { createAppointment, getAvailableTimes } from "../../../shared/api/services/appointmentApi"
 import { getSessionUser } from "../../../shared/auth/session"
 import { createUserError, getUserErrorMessage, USER_ERROR_MESSAGES } from "../../../shared/errors/userMessages"
-import { toast } from "../../../shared/ui/toast/toast"
+import { redirectWithToast, toast } from "../../../shared/ui/toast/toast"
 import { ButtonAction } from "../../../shared/ui/button-action/ButtonAction"
 import { resolveProfileUserId } from "../../profile/model/client-profile"
 import styles from "./AppointmentBooking.module.css"
@@ -128,8 +128,8 @@ export function AppointmentBooking() {
       await createAppointment({ userId: currentUserId, serviceId: service.idNailService, date: dateKey, time: selectedTime })
       if (resolveProfileUserId(getSessionUser()) !== currentUserId) throw createUserError(USER_ERROR_MESSAGES.sessionChanged)
       setIsConfirmed(true)
-      toast.success("Agendamento confirmado com sucesso.")
-      setAvailabilityVersion((current) => current + 1)
+      const targetAgenda = getSessionUser()?.userType === "ADMIN" ? "/admin/agenda" : "/agenda"
+      redirectWithToast(targetAgenda, "Agendamento confirmado com sucesso.")
     } catch (error) {
       const message = getUserErrorMessage(error, USER_ERROR_MESSAGES.generic)
       setErrorMessage(message)
