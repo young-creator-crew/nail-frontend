@@ -1,5 +1,6 @@
 export const adminNavigationLinks = [
   { label: "Dashboard", href: "/admin/dashboard" },
+  { label: "Financeiro", href: "/admin/financeiro" },
   { label: "Catálogo", href: "/admin/servicos" },
   { label: "Minha agenda", href: "/admin/agenda" },
   { label: "Meus serviços", href: "/admin/meus-servicos" },

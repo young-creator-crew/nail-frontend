@@ -11,8 +11,9 @@ function validateAppointment(item) {
   return item
 }
 
-async function fetchAppointments(params, signal) {
-  const result = await api.get(API_ENDPOINTS.appointments, { params, signal })
+async function fetchAppointments(params, signal, userId) {
+  const headers = userId ? { "X-User-Id": userId } : undefined
+  const result = await api.get(API_ENDPOINTS.appointments, { params, signal, headers })
   if (!Array.isArray(result)) throw new Error("A API retornou uma lista de agendamentos inválida.")
   return result.map(validateAppointment)
 }
@@ -21,8 +22,8 @@ export function listAppointments(userId, view, signal) {
   return fetchAppointments({ userId, view }, signal)
 }
 
-export function listAllAppointments(view, signal) {
-  return fetchAppointments({ view }, signal)
+export function listAllAppointments(userId, view, signal) {
+  return fetchAppointments({ view }, signal, userId)
 }
 
 export async function getAvailableTimes(serviceId, date, signal) {
@@ -43,4 +44,16 @@ export async function cancelAppointment(id) {
 
 export async function rescheduleAppointment(id, payload) {
   return validateAppointment(await api.patch(API_ENDPOINTS.appointmentReschedule(id), payload))
+}
+
+export async function completeAppointment(id, userId, finalValue) {
+  const appointment = validateAppointment(await api.patch(
+    API_ENDPOINTS.appointmentStatus(id),
+    { status: "COMPLETED", finalValue },
+    { headers: { "X-User-Id": userId } },
+  ))
+  if (appointment.statusCode !== "COMPLETED") {
+    throw new Error("A API não confirmou a conclusão do atendimento. Consulte a agenda antes de tentar novamente.")
+  }
+  return appointment
 }

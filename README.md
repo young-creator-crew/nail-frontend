@@ -101,8 +101,10 @@ para essa rota.
 A rota `/admin/agenda` (também acessível por `/admin`) lista próximos
 agendamentos e histórico de todos os clientes, sem o filtro `userId`.
 O perfil administrativo consulta apenas os próximos, também sem esse filtro.
-As tabelas administrativas são somente de consulta e identificam o cliente
-por `clientName` ou, na ausência do nome, por `userId`.
+As tabelas administrativas identificam o cliente por `clientName` ou, na
+ausência do nome, por `userId`. No histórico da agenda administrativa,
+atendimentos iniciados e ainda abertos podem ser concluídos com um valor final
+obrigatório, incluindo zero para cortesias.
 As agendas usam o cabeçalho e o rodapé compartilhados da respectiva persona.
 
 As duas tabelas usam paginação local independente, com 5 registros por página
@@ -114,3 +116,39 @@ carregando a lista completa, sem novos parâmetros no contrato da API.
 No mock local, os nomes são associados aos cadastros na consulta. O backend
 definitivo deverá autorizar a consulta global apenas para administradores;
 a verificação de persona no frontend não substitui essa autorização.
+
+## Financeiro
+
+A rota administrativa `/admin/financeiro` consulta `GET /finance/summary` e
+`GET /finance/revenues` com os parâmetros `month` e `year`. O mês atual é
+selecionado inicialmente e o histórico considera a data de conclusão. A
+conclusão na agenda envia `PATCH /appointments/{id}/status` com
+`status: "COMPLETED"` e `finalValue`; o backend deve registrar a receita na
+mesma transação. Não há lançamento, edição ou exclusão manual de receitas.
+O caminho `/finance` pode ser ajustado por `VITE_API_FINANCE_PATH`.
+
+Essas operações e a consulta global de agendamentos enviam `X-User-Id` da
+sessão conforme o contrato atual do backend. Esse identificador não é uma
+credencial de autenticação: a restrição de acesso precisa ser reforçada no
+backend com autenticação verificável antes do uso operacional.
+
+### Teste local com JSON Server
+
+O mock local implementa as rotas necessárias para login, dashboard, agenda,
+financeiro e conclusão administrativa, sem conectar ao banco nem ao servidor
+real. Em um terminal, execute
+`npm run mock:api`; em outro, `npm run dev`. A URL padrão da API é
+`http://localhost:8080` (ajustável com `MOCK_API_HOST` e `MOCK_API_PORT`).
+
+Entre com a conta sintética `admin.financeiro@local.test` /
+`Financeiro123!`. Para validar bloqueio de acesso, também existe
+`cliente.financeiro@local.test` / `Cliente123!`. Os dados iniciais trazem três
+receitas em dezembro de 2026 (total ilustrativo de R$ 450,00), atendimentos
+concluídos, cancelados e disponíveis para conclusão. Concluir um atendimento
+atualiza seu status e adiciona sua receita no arquivo local ignorado
+`mock-finance.local.json`.
+
+Para restaurar os dados de demonstração, pare o servidor e execute
+`npm run mock:reset`; depois inicie o mock novamente. O seed e as credenciais
+são exclusivamente locais e fictícios: não os use em produção. O mock não
+substitui a autenticação e autorização do backend.

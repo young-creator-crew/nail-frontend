@@ -1,5 +1,6 @@
 import { api } from "../../../shared/api/apiClient"
 import { API_ENDPOINTS } from "../../../shared/api/endpoints"
+import { getSessionUser } from "../../../shared/auth/session"
 
 function toDateString(date) {
   return date.toISOString().slice(0, 10)
@@ -18,9 +19,13 @@ function getDefaultPeriod() {
 
 export function getAdminDashboard(config = {}) {
   const defaultPeriod = getDefaultPeriod()
+  const sessionUser = getSessionUser()
+  const userId = sessionUser?.id ?? sessionUser?.idNailUser ?? sessionUser?.idUser
+  const headers = userId ? { ...config.headers, "X-User-Id": userId } : config.headers
 
   return api.get(API_ENDPOINTS.adminDashboard, {
     ...config,
+    headers,
     params: {
       startDate: config.params?.startDate ?? defaultPeriod.startDate,
       endDate: config.params?.endDate ?? defaultPeriod.endDate,
