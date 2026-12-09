@@ -1,0 +1,96 @@
+.carousel {
+  min-width: 0;
+}
+
+.track {
+  --carousel-columns: 1;
+  --carousel-gap: 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--carousel-columns) - 1) * var(--carousel-gap)) / var(--carousel-columns));
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 6px;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-action-primary) var(--color-border);
+}
+
+.slide {
+  display: grid;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 6px 0;
+}
+
+.summary {
+  color: var(--color-text-secondary);
+  font: 400 14px/1.5 "Roboto", sans-serif;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-action-primary);
+}
+
+.controls button:hover:not(:disabled) {
+  border-color: var(--color-action-primary);
+}
+
+.controls button:disabled {
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.track:focus-visible,
+.controls button:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .track {
+    --carousel-gap: 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  .track {
+    --carousel-columns: 3;
+    --carousel-gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .track {
+    --carousel-columns: 4;
+  }
+}
+
+@media (min-width: 1440px) {
+  .track {
+    --carousel-columns: var(--carousel-wide-columns, 4);
+  }
+}

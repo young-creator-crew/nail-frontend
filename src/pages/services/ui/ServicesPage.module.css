@@ -1,0 +1,57 @@
+.page {
+  min-height: 65vh;
+  padding: var(--page-content-padding-block) 22px;
+}
+
+.content {
+  width: min(100%, 1312px);
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--color-action-primary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 12px 0 16px;
+  color: var(--color-text-primary);
+  font: var(--font-page-title);
+  letter-spacing: var(--letter-spacing-page-title);
+}
+
+.description {
+  color: var(--color-text-secondary);
+  font: var(--font-page-subtitle);
+}
+
+.toolbar {
+  margin-top: 32px;
+}
+
+.services {
+  margin-top: 22px;
+}
+
+.emptyState {
+  padding: 28px 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-inline: 36px;
+  }
+
+  .title {
+    margin: 13px 0 20px;
+  }
+
+  .services {
+    margin-top: 28px;
+  }
+}

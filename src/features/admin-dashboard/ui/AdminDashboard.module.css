@@ -1,0 +1,184 @@
+.page { min-height: 65vh; padding: var(--page-content-padding-block) 22px; }
+.content { width: min(100%, 1312px); margin: 0 auto; }
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 16px;
+}
+.eyebrow { margin: 0; color: var(--color-action-primary); font: var(--font-eyebrow); letter-spacing: var(--letter-spacing-eyebrow); text-transform: uppercase; }
+.header h1 { margin: 12px 0 0; color: var(--color-text-primary); font: var(--font-page-title); letter-spacing: var(--letter-spacing-page-title); }
+.greeting { margin: 12px 0 0; color: var(--color-text-secondary); font: var(--font-page-subtitle); }
+.periodPanel { display: grid; gap: 10px; min-width: 0; }
+.periodContext h2 { margin: 0; color: var(--color-text-primary); font: 500 16px/1.4 "Roboto", sans-serif; }
+.periodContext p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
+.periodControls { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 16px; background: var(--color-surface-raised); }
+.periodControls button {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-action-primary);
+  font-size: 24px;
+  line-height: 1;
+}
+.periodControls button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.periodRange { display: grid; flex: 1; min-width: 0; color: var(--color-text-primary); line-height: 1.4; text-align: center; }
+.periodRange b { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.periodRange small { color: var(--color-text-secondary); font-size: 12px; }
+.analyticsGrid { display: grid; grid-template-columns: 304px minmax(0, 1fr); align-items: start; gap: 24px; margin-bottom: 32px; }
+.kpis { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 0; }
+.card { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 12px; padding: 24px; border-radius: 24px; background: var(--color-surface-raised); }
+.cardLabel { color: var(--color-text-secondary); font-size: 13px; font-weight: 500; line-height: 1.35; }
+.card strong { display: block; margin: 0; color: var(--color-text-primary); font-size: 30px; font-weight: 700; line-height: 1.15; }
+.card small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.45; }
+.revenueCard { min-height: 220px; border: 0; background: var(--color-action-primary); }
+.revenueCard .cardLabel, .revenueCard strong, .revenueCard small { color: var(--color-text-on-action); }
+.revenueCard strong { font-size: 36px; }
+.cancelledCard { min-height: 164px; }
+.cancelledCard strong { font-size: 44px; }
+.busiestCard { min-height: 164px; background: var(--color-surface); }
+.busiestCard strong { font-size: 30px; }
+.chartPanel { display: grid; min-width: 0; gap: 24px; padding: 28px; border-radius: 28px; background: var(--color-surface-raised); }
+.chartHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.chartHeader h2 { max-width: 650px; margin-top: 10px; color: var(--color-text-primary); font: var(--font-section-title); }
+.chartDescription { margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 1.45; }
+.seriesToggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.seriesToggle {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+.seriesToggle:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
+.seriesTotal { font-size: 36px; font-weight: 700; line-height: 1.25; }
+.createdTotal { color: var(--chart-created); }
+.completedTotal { color: var(--chart-completed); }
+.seriesLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.seriesLabel b { color: var(--color-action-primary); }
+.seriesLabel i { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; }
+.createdDot { background: var(--chart-created); }
+.completedDot { background: var(--chart-completed); }
+.chartSurface { width: 100%; padding: 20px; border-radius: 16px; background: var(--color-background-primary); }
+.chartCanvas { height: 320px; }
+.chartHint { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.45; }
+.tableToggle {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-action-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+.tableToggle span { font-size: 16px; line-height: 1; }
+.tableToggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tableWrap { overflow-x: auto; }
+.tableWrap p { margin-bottom: 12px; color: var(--color-text-secondary); font-size: 12px; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tableWrap th, .tableWrap td { padding: 11px 8px; border-bottom: 1px solid var(--color-border); text-align: left; }
+.tableWrap th { font-weight: 700; }
+.support { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; padding: 32px; border-radius: 28px; background: var(--color-surface); }
+.supportText { flex: 1; min-width: 0; }
+.support h2 { margin: 0; color: var(--color-text-primary); font: 400 36px/1.2 "Prata", serif; }
+.support p { margin: 6px 0 0; color: var(--color-text-secondary); font: var(--font-page-subtitle); }
+.agendaButton { width: 260px; min-height: 56px; flex: 0 0 auto; justify-content: space-between; gap: 12px; padding: 0 24px; border-radius: 28px; font-size: 15px; font-weight: 700; line-height: 1.4; text-align: left; }
+.agendaButton > span:first-child { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.agendaButton > span:last-child { width: 24px; height: 24px; flex: 0 0 24px; font-size: 24px; line-height: 1; }
+.notice { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.4; }
+.status, .statusError { padding: 50px 0; color: var(--color-text-secondary); }
+.statusError { color: var(--color-danger); }
+
+:global(:root) { --chart-created: #7d0bb6; --chart-completed: #927000; }
+:global([data-theme="dark"]) { --chart-created: #d954d7; --chart-completed: #fcd74d; }
+
+@media (max-width: 1023px) {
+  .header { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .periodPanel { width: min(100%, 344px); justify-self: end; }
+  .analyticsGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .revenueCard { grid-column: 1 / -1; min-height: 154px; padding: 20px; border-radius: 20px; }
+  .revenueCard strong { font-size: 40px; }
+  .cancelledCard, .busiestCard { min-height: 164px; padding: 16px; border-radius: 20px; }
+  .cancelledCard strong { font-size: 38px; }
+  .busiestCard strong { font-size: 24px; }
+  .chartPanel { padding: 20px; border-radius: 24px; }
+  .chartCanvas { height: 280px; }
+  .support { padding: 24px; border-radius: 24px; }
+  .support h2 { font-size: 28px; }
+}
+
+@media (max-width: 767px) {
+  .header { gap: 16px; }
+  .periodPanel { width: 100%; justify-self: stretch; }
+  .analyticsGrid { gap: 16px; }
+  .revenueCard { min-height: 180px; }
+  .cancelledCard, .busiestCard { min-height: 150px; }
+  .chartPanel { gap: 20px; padding: 20px; }
+  .chartHeader h2 { font: var(--font-section-title); }
+  .chartSurface { padding: 16px; }
+  .chartCanvas { height: 250px; }
+  .seriesToggles { gap: 8px; }
+  .seriesToggle { gap: 10px; padding: 10px 8px; }
+  .seriesLabel { font-size: 12px; }
+  .support { align-items: stretch; flex-direction: column; gap: 24px; padding: 24px; }
+  .agendaButton { width: 100%; }
+}
+
+@media (min-width: 768px) {
+  .page { padding-inline: 36px; }
+}
+
+@media (min-width: 1024px) {
+  .page { padding-block: 20px; }
+  .header { gap: 24px; margin-bottom: 12px; }
+  .header h1, .greeting { margin-top: 8px; }
+  .periodPanel { gap: 8px; }
+  .periodControls { gap: 8px; padding: 6px 8px; }
+  .periodControls button { flex-basis: 36px; width: 36px; height: 38px; }
+  .analyticsGrid { gap: 16px; margin-bottom: 16px; }
+  .kpis { gap: 8px; }
+  .card { gap: 8px; padding: 16px; border-radius: 20px; }
+  .revenueCard { min-height: 160px; }
+  .revenueCard strong { font-size: 32px; }
+  .cancelledCard, .busiestCard { min-height: 132px; }
+  .cancelledCard strong { font-size: 38px; }
+  .busiestCard strong { font-size: 26px; }
+  .chartPanel { gap: 14px; padding: 20px; border-radius: 24px; }
+  .chartHeader h2 { margin-top: 6px; }
+  .chartDescription { margin-top: 4px; }
+  .seriesToggles { gap: 8px; }
+  .seriesToggle { gap: 8px; padding: 10px; }
+  .seriesTotal { font-size: 32px; }
+  .seriesLabel { font-size: 12px; }
+  .chartSurface { padding: 14px; }
+  .chartCanvas { height: 220px; }
+  .tableToggle { min-height: 44px; padding: 10px; }
+  .support { margin-bottom: 8px; padding: 24px; border-radius: 24px; }
+  .support h2 { font-size: 32px; }
+  .agendaButton { width: 230px; min-height: 50px; padding: 0 20px; font-size: 14px; }
+  .agendaButton > span:first-child { font-size: 14px; }
+  .notice { font-size: 11px; }
+}

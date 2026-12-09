@@ -1,0 +1,291 @@
+.page {
+  min-height: 65vh;
+  padding: var(--page-content-padding-block) 22px;
+}
+
+.content {
+  display: grid;
+  gap: 30px;
+  width: min(100%, 1312px);
+  margin: 0 auto;
+}
+
+.header {
+  display: grid;
+  gap: 12px;
+}
+
+.eyebrow {
+  color: var(--color-action-primary);
+  font: var(--font-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.description {
+  color: var(--color-text-secondary);
+  font: var(--font-page-subtitle);
+}
+
+.imageHelp {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-page-title);
+  letter-spacing: var(--letter-spacing-page-title);
+}
+
+.backLink {
+  justify-self: start;
+  font-size: 14px;
+}
+
+.form {
+  display: grid;
+  gap: 34px;
+}
+
+.imageField {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.imagePicker {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1.42;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed var(--color-control-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-action-primary);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, outline-color 160ms ease;
+}
+
+.imagePickerDragging {
+  border: 2px dashed var(--color-action-primary);
+  background: color-mix(in srgb, var(--color-action-primary) 10%, var(--color-surface));
+}
+
+.dropOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-background-primary) 78%, transparent);
+  color: var(--color-action-primary);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.imagePicker:focus-within,
+.imagePicker:hover {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+
+.imagePicker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagePrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.plus {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.fileInput:focus-visible + .imagePicker {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 4px;
+}
+
+.changeImage {
+  color: var(--color-action-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fields {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+.label {
+  margin-bottom: 9px;
+  color: var(--color-text-primary);
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text-primary);
+  caret-color: var(--color-action-primary);
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  outline: none;
+  transition: outline 160ms ease;
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.submitButton, .cancelButton {
+  min-width: 180px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.cancelButton {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--color-background-primary);
+}
+
+.deleteButton {
+  min-height: 46px;
+  margin-right: auto;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deleteButton:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+
+.deleteConfirmation {
+  display: grid;
+  gap: 24px;
+  padding-top: 20px;
+  font-size: 15px;
+}
+
+.deleteActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cancelDeleteButton {
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.confirmDeleteButton {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
+  font-size: 14px;
+}
+
+.confirmDeleteButton:hover:not(:disabled) {
+  background: var(--color-danger);
+  opacity: .9;
+}
+
+.cancelDeleteButton:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+
+.feedback,
+.error {
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.message {
+  margin-top: 28px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-inline: 24px;
+  }
+
+  .form {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 40px 64px;
+  }
+
+  .actions { grid-column: 1 / -1; }
+
+  .imagePicker {
+    aspect-ratio: 1.55;
+  }
+}

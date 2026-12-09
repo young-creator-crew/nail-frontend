@@ -1,0 +1,211 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.block {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--color-border) 65%, var(--color-surface)) 50%,
+    var(--color-surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+
+.cardImage {
+  width: 100%;
+  aspect-ratio: 1.35;
+  border-radius: 0;
+}
+
+.cardBody {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.dashboardKpis {
+  display: grid;
+  gap: 12px;
+}
+
+.kpiCard {
+  display: grid;
+  gap: 14px;
+  min-height: 132px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+}
+
+.chartCard {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+}
+
+.financeWrap {
+  display: grid;
+  gap: 28px;
+}
+
+.financeMetrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.accountCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface-raised);
+}
+
+.accountIdentity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1 1 260px;
+}
+
+.accountLines {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  max-width: 320px;
+}
+
+.tableWrap {
+  display: grid;
+  gap: 18px;
+}
+
+.tablePanel {
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 0.8fr 0.9fr;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.tableRow + .tableRow {
+  border-top: 1px solid var(--color-border);
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.detailImage {
+  width: 100%;
+  aspect-ratio: 1.25;
+  border-radius: 20px;
+}
+
+.detailBody {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .cardsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 28px;
+  }
+
+  .cardImage {
+    aspect-ratio: 0.95;
+  }
+
+  .dashboardGrid {
+    grid-template-columns: minmax(240px, 290px) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .financeMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cardsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .tableRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px 20px;
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}

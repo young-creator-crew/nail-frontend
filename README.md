@@ -15,12 +15,3 @@ src/
 └── shared/    # Recursos reutilizáveis
 ```
 
-As camadas podem ser preenchidas conforme as funcionalidades forem desenvolvidas.
-
-## Comandos
-
-```bash
-npm run dev
-npm run build
-npm run lint
-```
