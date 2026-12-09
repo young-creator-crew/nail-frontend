@@ -3,7 +3,6 @@ import { resolveProfileUserId } from "../../features/profile/model/client-profil
 import { AppointmentSection } from "../../features/profile/ui/AppointmentSection"
 import { getSessionUser } from "../../shared/auth/session"
 import { ButtonAction } from "../../shared/ui/button-action/ButtonAction"
-import { ButtonBack } from "../../shared/ui/button-back/ButtonBack"
 import styles from "./AgendaPage.module.css"
 
 export function AgendaPage({ isAdmin = false }) {
@@ -24,7 +23,6 @@ export function AgendaPage({ isAdmin = false }) {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <ButtonBack className={styles.backLink} href={isAdmin ? "/admin/perfil" : "/perfil"}>Voltar ao perfil</ButtonBack>
         <header>
           <p className={styles.eyebrow}>{isAdmin ? "ESPAÇO DA PROFISSIONAL" : "SEU ESPAÇO DE CUIDADO"}</p>
           <div className={styles.titleRow}>
